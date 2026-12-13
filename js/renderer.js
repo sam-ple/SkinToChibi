@@ -309,7 +309,7 @@ class SkinRig {
     return { x: r.left + r.width * c.x / 100, y: r.top + r.height * (c.y / 100 - (1 - proportions(c).head / 2 / proportions(c).height) * c.size / 100), w: r.width, h: r.height };
   }
 
-  pose(p) { this.p = p; this.draw(); }
+  pose(p, offsets = {}) { this.p = p; this.offsets = offsets; this.draw(); }
 
   // スキン画像の一部を差し替えて表示する（元の画像 this.pixels は変えない）。data は w×h の RGBA。
   // 追加機能（表情など）用。次に描くときから反映される。
@@ -346,16 +346,18 @@ class SkinRig {
     const root = M4.chain(M4.t(0,m.height/2,0), M4.rx(c.camPitch), M4.ry(c.yaw), M4.t(0,-m.height/2,0));
     const rot = name => { const [x,y,z] = p[name] || [0,0,0]; return M4.chain(M4.ry(y),M4.rx(-x),M4.rz(z)); };
     const upper = M4.chain(root,M4.t(0,m.leg,0),rot("body"));
+    // Independent translations in model (or parent) axes, before joint rotation.
+    const move = name => M4.t(...(this.offsets?.[name] || [0,0,0]));
     const g = 0.02;
     const armDepth = M4.chain(M4.t(0,0,0.005),M4.s(1,m.arm/12,0.98));
     const legDepth = M4.s(1,m.leg/12,0.97);
     const mats = {
-      legR: M4.chain(root,M4.t(-2-g/4,m.leg-g,0),rot("legR"),M4.t(0,-m.leg/2,0),legDepth),
-      legL: M4.chain(root,M4.t(2+g/4,m.leg-g,0),rot("legL"),M4.t(0,-m.leg/2,0),legDepth),
-      body: M4.chain(upper,M4.t(0,m.body/2,0),M4.s(.995,m.body/12,1)),
-      armR: M4.chain(upper,M4.t(-(4+aw/2+g),m.body*10/12,0),rot("armR"),M4.t(0,-m.arm/3,0),armDepth),
-      armL: M4.chain(upper,M4.t(4+aw/2+g,m.body*10/12,0),rot("armL"),M4.t(0,-m.arm/3,0),armDepth),
-      head: M4.chain(upper,M4.t(0,m.body+g,0),rot("head"),M4.t(0,m.head/2,.01),M4.s(1.01*m.head/8,m.head/8,m.head/8)),
+      legR: M4.chain(root,move("legR"),M4.t(-2-g/4,m.leg-g,0),rot("legR"),M4.t(0,-m.leg/2,0),legDepth),
+      legL: M4.chain(root,move("legL"),M4.t(2+g/4,m.leg-g,0),rot("legL"),M4.t(0,-m.leg/2,0),legDepth),
+      body: M4.chain(upper,move("body"),M4.t(0,m.body/2,0),M4.s(.995,m.body/12,1)),
+      armR: M4.chain(upper,move("armR"),M4.t(-(4+aw/2+g),m.body*10/12,0),rot("armR"),M4.t(0,-m.arm/3,0),armDepth),
+      armL: M4.chain(upper,move("armL"),M4.t(4+aw/2+g,m.body*10/12,0),rot("armL"),M4.t(0,-m.arm/3,0),armDepth),
+      head: M4.chain(upper,move("head"),M4.t(0,m.body+g,0),rot("head"),M4.t(0,m.head/2,.01),M4.s(1.01*m.head/8,m.head/8,m.head/8)),
     };
 
     const L = this.loc;
