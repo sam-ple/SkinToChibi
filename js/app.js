@@ -1,9 +1,9 @@
 import { SkinRig, normalizeSkin } from './renderer.js';
 const $=id=>document.getElementById(id);
-const ja={local:'ブラウザ内処理',tagline:'自分のスキンを、ミニキャラに。',heads:'頭身',preview:'プレビュー',resetView:'視点リセット',drag:'ドラッグで回転・スクロールで拡大縮小',resolution:'出力サイズ',download:'PNGを保存 ↓',skin:'スキン',sample:'サンプル',choose:'PNGを選択 / ドロップ',arm:'腕のモデル',auto:'自動',classic:'ワイド',slim:'スリム',pose:'ポーズ',reset:'リセット',poseHint:'左右はキャラクターから見た方向です。',camera:'カメラ・配置',appearance:'外観',lighting:'ライティング',shaded:'陰影あり',flat:'フラット',overlay:'スキンの2層目',layer3d:'2層目を立体化',background:'背景',transparent:'透過',solid:'単色',circle:'円形',disclaimer:'Minecraft非公式のファンメイドツールです。Mojang / Microsoftとは関係ありません。',credit:'描画エンジンは',based:'を元に改変。',head:'頭',body:'胴体',armR:'右腕',armL:'左腕',legR:'右脚',legL:'左脚',pitch:'前後 X',yaw:'左右 Y',roll:'傾き Z',angle:'水平回転',viewPitch:'上下回転',zoom:'拡大率',posX:'横位置',posY:'縦位置',thick:'厚み',stand:'基本',wave:'手を振る',jump:'ジャンプ',run:'走る',sit:'座る',cheer:'バンザイ',ready:'スキンを読み込みました。',invalid:'PNGスキンを読み込めませんでした。対応サイズを確認してください。',saved:'PNGを保存しました。',exportFail:'PNG保存に失敗しました。',webgl:'WebGLが利用できません。別のブラウザをお試しください。'};
-const en={local:'Local processing',tagline:'Turn your Minecraft skin into a mini character.',heads:'heads tall',preview:'Preview',resetView:'Reset view',drag:'Drag to rotate · Scroll to zoom',resolution:'Export size',download:'Save PNG ↓',skin:'Skin',sample:'Sample',choose:'Select or drop a PNG',arm:'Arm model',auto:'Auto',classic:'Classic',slim:'Slim',pose:'Pose',reset:'Reset',poseHint:'Left and right refer to the character’s perspective.',camera:'Camera & framing',appearance:'Appearance',lighting:'Lighting',shaded:'Shaded',flat:'Flat',overlay:'Skin outer layer',layer3d:'3D outer layer',background:'Background',transparent:'Transparent',solid:'Solid',circle:'Circle',disclaimer:'Unofficial fan-made tool for Minecraft. Not affiliated with Mojang or Microsoft.',credit:'Rendering engine adapted from',based:'',head:'Head',body:'Body',armR:'Right arm',armL:'Left arm',legR:'Right leg',legL:'Left leg',pitch:'Pitch X',yaw:'Yaw Y',roll:'Roll Z',angle:'Rotation',viewPitch:'Elevation',zoom:'Zoom',posX:'Position X',posY:'Position Y',thick:'Thickness',stand:'Stand',wave:'Wave',jump:'Jump',run:'Run',sit:'Sit',cheer:'Cheer',ready:'Skin loaded.',invalid:'Could not load the PNG skin. Check supported dimensions.',saved:'PNG saved.',exportFail:'Could not save PNG.',webgl:'WebGL is unavailable. Try another browser.'};
-Object.assign(ja,{small:'小（512 × 512）',medium:'中（1024 × 1024）',large:'大（2048 × 2048）',square:'正方形',rotation:'回転',translation:'位置調整',moveX:'移動 X',moveY:'移動 Y',moveZ:'移動 Z',resetPart:'このパーツをリセット',colorCode:'カラーコード',moveHint:'各パーツの位置を調整できます。重なりや分離は自由です。',previewOnly:'円形プレビューは表示確認用です。出力は正方形です。'});
-Object.assign(en,{small:'Small (512 × 512)',medium:'Medium (1024 × 1024)',large:'Large (2048 × 2048)',square:'Square',rotation:'Rotation',translation:'Position adjustment',moveX:'Move X',moveY:'Move Y',moveZ:'Move Z',resetPart:'Reset this part',colorCode:'Hex color',moveHint:'Adjust each part’s position freely. Overlap and separation are allowed.',previewOnly:'Circular preview only. Exports remain square.'});
+const ja={local:'ブラウザ内処理',tagline:'自分のスキンを、ミニキャラに。',heads:'頭身',preview:'プレビュー',resetView:'視点リセット',drag:'クリックで移動・ドラッグで回転・スクロールで拡大縮小',resolution:'出力サイズ',download:'PNGを保存 ↓',skin:'スキン',sample:'サンプル',choose:'PNGを選択 / ドロップ',arm:'腕のモデル',auto:'自動',classic:'ワイド',slim:'スリム',pose:'ポーズ',reset:'リセット',poseHint:'左右はキャラクターから見た方向です。',camera:'カメラ・配置',appearance:'外観',lighting:'ライティング',shaded:'陰影あり',flat:'フラット',overlay:'スキンの2層目',layer3d:'2層目を立体化',background:'背景',transparent:'透過',solid:'単色',circle:'円形',disclaimer:'Minecraft非公式のファンメイドツールです。Mojang / Microsoftとは関係ありません。',credit:'描画エンジンは',based:'を元に改変。',head:'頭',body:'胴体',armR:'右腕',armL:'左腕',legR:'右脚',legL:'左脚',pitch:'前後 X',yaw:'左右 Y',roll:'傾き Z',angle:'水平回転',viewPitch:'上下回転',zoom:'拡大率',posX:'横位置',posY:'縦位置',thick:'厚み',stand:'基本',wave:'手を振る',jump:'ジャンプ',run:'走る',sit:'座る',cheer:'バンザイ',ready:'スキンを読み込みました。',invalid:'PNGスキンを読み込めませんでした。対応サイズを確認してください。',saved:'PNGを保存しました。',exportFail:'PNG保存に失敗しました。',webgl:'WebGLが利用できません。別のブラウザをお試しください。'};
+const en={local:'Local processing',tagline:'Turn your Minecraft skin into a mini character.',heads:'heads tall',preview:'Preview',resetView:'Reset view',drag:'Click to move · Drag to rotate · Scroll to zoom',resolution:'Export size',download:'Save PNG ↓',skin:'Skin',sample:'Sample',choose:'Select or drop a PNG',arm:'Arm model',auto:'Auto',classic:'Classic',slim:'Slim',pose:'Pose',reset:'Reset',poseHint:'Left and right refer to the character’s perspective.',camera:'Camera & framing',appearance:'Appearance',lighting:'Lighting',shaded:'Shaded',flat:'Flat',overlay:'Skin outer layer',layer3d:'3D outer layer',background:'Background',transparent:'Transparent',solid:'Solid',circle:'Circle',disclaimer:'Unofficial fan-made tool for Minecraft. Not affiliated with Mojang or Microsoft.',credit:'Rendering engine adapted from',based:'',head:'Head',body:'Body',armR:'Right arm',armL:'Left arm',legR:'Right leg',legL:'Left leg',pitch:'Pitch X',yaw:'Yaw Y',roll:'Roll Z',angle:'Rotation',viewPitch:'Elevation',zoom:'Zoom',posX:'Position X',posY:'Position Y',thick:'Thickness',stand:'Stand',wave:'Wave',jump:'Jump',run:'Run',sit:'Sit',cheer:'Cheer',ready:'Skin loaded.',invalid:'Could not load the PNG skin. Check supported dimensions.',saved:'PNG saved.',exportFail:'Could not save PNG.',webgl:'WebGL is unavailable. Try another browser.'};
+Object.assign(ja,{small:'小（512 × 512）',medium:'中（1024 × 1024）',large:'大（2048 × 2048）',square:'正方形',rotation:'回転',translation:'位置調整',moveX:'移動 X',moveY:'移動 Y',moveZ:'移動 Z',resetPart:'このパーツをリセット',colorChart:'カラーチャート',customColor:'自由な色',resetPosition:'位置リセット',moveHint:'各パーツの位置を調整できます。重なりや分離は自由です。',previewOnly:'円形プレビューは表示確認用です。出力は正方形です。'});
+Object.assign(en,{small:'Small (512 × 512)',medium:'Medium (1024 × 1024)',large:'Large (2048 × 2048)',square:'Square',rotation:'Rotation',translation:'Position adjustment',moveX:'Move X',moveY:'Move Y',moveZ:'Move Z',resetPart:'Reset this part',colorChart:'Color chart',customColor:'Custom color',resetPosition:'Reset position',moveHint:'Adjust each part’s position freely. Overlap and separation are allowed.',previewOnly:'Circular preview only. Exports remain square.'});
 let lang=(navigator.language||'en').startsWith('ja')?'ja':'en';try{const saved=localStorage.getItem('stc-language');if(saved==='ja'||saved==='en')lang=saved}catch{}
 const t=k=>(lang==='ja'?ja:en)[k]||k;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -21,7 +21,7 @@ function btn(text,fn){let b=document.createElement('button');b.type='button';b.t
 function range(host,label,min,max,val,step,change){const row=document.createElement('label');row.className='range';const text=document.createElement('span');text.textContent=label;const r=document.createElement('input'),n=document.createElement('input');r.type='range';n.type='number';for(const el of [r,n]){el.min=min;el.max=max;el.step=step;el.value=val;el.setAttribute('aria-label',label)}r.addEventListener('input',()=>{n.value=r.value;change(+r.value)});n.addEventListener('change',()=>{let v=n.value===''?+r.value:clamp(+n.value,min,max);if(!Number.isFinite(v))v=+r.value;n.value=r.value=v;change(+r.value)});row.append(text,r,n);host.append(row);}
 let positionOpen=false;
 function renderPose(){const tabs=$('partTabs');tabs.replaceChildren();for(const p of parts){const b=btn(t(p),()=>{selected=p;renderPose()});b.classList.toggle('active',selected===p);b.setAttribute('aria-pressed',selected===p);tabs.append(b)}const host=$('poseControls');host.replaceChildren();const title=document.createElement('div');title.className='control-title';title.textContent=t('rotation');host.append(title);['pitch','yaw','roll'].forEach((axis,i)=>range(host,t(axis),-180,180,pose[selected][i],1,v=>{pose[selected][i]=v;rig.pose(pose,offsets)}));const details=document.createElement('details');details.className='position-details';details.open=positionOpen;details.addEventListener('toggle',()=>{positionOpen=details.open});const summary=document.createElement('summary');summary.textContent=t('translation');details.append(summary);['moveX','moveY','moveZ'].forEach((axis,i)=>range(details,t(axis),-12,12,offsets[selected][i],.1,v=>{offsets[selected][i]=v;rig.pose(pose,offsets)}));const hint=document.createElement('small');hint.textContent=t('moveHint');details.append(hint);host.append(details);const reset=btn(t('resetPart'),()=>{pose[selected]=base()[selected];offsets[selected]=[0,0,0];renderPose();rig.pose(pose,offsets)});reset.className='quiet part-reset';host.append(reset);}
-function renderCamera(){const host=$('cameraControls');host.replaceChildren();for(const [key,label,min,max,step] of [['yaw','angle',-180,180,1],['camPitch','viewPitch',-90,90,1],['size','zoom',15,140,1],['x','posX',0,100,1],['y','posY',0,150,.5]])range(host,t(label),min,max,cfg[key],step,v=>{cfg[key]=v;update()});}
+function renderCamera(){const host=$('cameraControls');host.replaceChildren();for(const [key,label,min,max,step] of [['yaw','angle',-180,180,1],['camPitch','viewPitch',-90,90,1],['size','zoom',15,140,1],['x','posX',0,100,1],['y','posY',0,170,.5]])range(host,t(label),min,max,cfg[key],step,v=>{cfg[key]=v;update()});}
 function renderThickness(){const host=$('thickness');host.replaceChildren();if(cfg.overlay&&cfg.layer3d)range(host,t('thick'),1,6,cfg.thick,1,v=>{cfg.thick=v;update()});}
 function renderPresets(){const el=$('presets');el.replaceChildren();Object.entries(presets).forEach(([name,values])=>el.append(btn(t(name),()=>{pose={...base(),...structuredClone(values)};offsets=zeroOffsets();renderPose();rig.pose(pose,offsets)})));}
 function translate(){document.documentElement.lang=lang;$('language').value=lang;document.querySelectorAll('[data-i]').forEach(el=>el.textContent=t(el.dataset.i));renderPose();renderCamera();renderPresets();renderThickness();previewShape();status(rig.failed?'webgl':'');}
@@ -32,13 +32,65 @@ $('skinFile').addEventListener('change',e=>{file(e.target.files[0]);e.target.val
 $('demo').addEventListener('click',()=>load('./assets/demo-skin.png'));$('arm').addEventListener('change',()=>{cfg.arm=$('arm').value==='auto'?(slim?'slim':'classic'):$('arm').value;update()});
 $('shade').addEventListener('change',()=>{cfg.shade=$('shade').value;update()});for(const key of ['overlay','layer3d'])$(key).addEventListener('change',()=>{cfg[key]=$(key).checked;$('layer3d').disabled=!cfg.overlay;renderThickness();update()});
 $('resetPose').addEventListener('click',()=>{pose=base();offsets=zeroOffsets();renderPose();rig.pose(pose,offsets)});$('resetCamera').addEventListener('click',()=>{Object.assign(cfg,camera);renderCamera();update()});
-const colors=['#ffffff','#222222','#d9f1e9','#b8d8ed','#f3c7d8','#d7c8ec','#f6e2ae','#e9b899','#b8dfca','#b9c0cc'];
-for(const c of colors){const b=btn('',()=>{if($('background').value==='transparent')$('background').value='solid';$('bgColor').value=c;bg()});b.className='swatch';b.style.backgroundColor=c;b.dataset.color=c;b.title=c;b.setAttribute('aria-label',c);$('palette').append(b)}
-function bg(){const mode=$('background').value;const stage=$('stage').parentElement;const color=$('bgColor').value;stage.style.setProperty('--bg',mode==='transparent'?'transparent':color);stage.style.setProperty('--bg-radius',mode==='circle'?'50%':'0');$('bgHex').value=color;for(const b of $('palette').children)b.setAttribute('aria-pressed',String(mode!=='transparent'&&b.dataset.color===color));}
+// Arrange the original favorite colors, a grayscale row, and five hue/lightness rows.
+function hslHex(h,s,l){
+  s/=100;l/=100;const a=s*Math.min(l,1-l);
+  const ch=n=>{const k=(n+h/30)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')};
+  return `#${ch(0)}${ch(8)}${ch(4)}`;
+}
+const favorites=['#ffffff','#222222','#d9f1e9','#b8d8ed','#f3c7d8','#d7c8ec','#f6e2ae','#e9b899','#b8dfca','#b9c0cc','#f2e5d4','#d8edb6'];
+const grays=Array.from({length:12},(_,i)=>{const v=Math.round(245-i*225/11).toString(16).padStart(2,'0');return `#${v}${v}${v}`});
+const colors=[...favorites,...grays,...[90,76,61,46,30].flatMap(l=>Array.from({length:12},(_,i)=>hslHex(i*30,72,l)))];
+for(const c of colors){const b=btn('',()=>{enableColor();$('bgColor').value=c;bg()});b.className='swatch';b.style.backgroundColor=c;b.dataset.color=c;b.title=c;b.setAttribute('aria-label',c);$('palette').append(b)}
+function bg(){const mode=$('background').value;const stage=$('stage').parentElement;const color=$('bgColor').value;stage.style.setProperty('--bg',mode==='transparent'?'transparent':color);stage.style.setProperty('--bg-radius',mode==='circle'?'50%':'0');$('colorValue').textContent=color;for(const b of $('palette').children)b.setAttribute('aria-pressed',String(mode!=='transparent'&&b.dataset.color===color));}
 function enableColor(){if($('background').value==='transparent')$('background').value='solid';}
-$('background').addEventListener('change',bg);$('bgColor').addEventListener('input',()=>{enableColor();bg()});$('bgHex').addEventListener('change',()=>{let v=$('bgHex').value.trim();if(/^#?[0-9a-f]{6}$/i.test(v)){if(!v.startsWith('#'))v='#'+v;$('bgColor').value=v;enableColor()}bg()});
+$('background').addEventListener('change',bg);$('bgColor').addEventListener('input',()=>{enableColor();bg()});
 function previewShape(){const circle=$('previewShape').value==='circle';$('stage').parentElement.classList.toggle('circle-preview',circle);$('previewShape').title=circle?t('previewOnly'):'';document.querySelector('.preview-meta span:last-child').textContent=circle?t('previewOnly'):'1:1';}
 $('previewShape').addEventListener('change',previewShape);
-const stage=$('stage');let drag=null;stage.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];stage.setPointerCapture(e.pointerId)});stage.addEventListener('pointermove',e=>{if(!drag)return;cfg.yaw=((cfg.yaw+(e.clientX-drag[0])*.6+180)%360+360)%360-180;cfg.camPitch=clamp(cfg.camPitch+(e.clientY-drag[1])*.5,-90,90);cfg.yaw=Math.round(cfg.yaw);cfg.camPitch=Math.round(cfg.camPitch);drag=[e.clientX,e.clientY];renderCamera();update()});for(const ev of ['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(ev,()=>drag=null);stage.addEventListener('wheel',e=>{e.preventDefault();cfg.size=clamp(cfg.size-Math.sign(e.deltaY)*3,15,140);renderCamera();update()},{passive:false});
+const stage=$('stage');
+// cfg.y is the feet position; the renderer projects the model origin at y - size/2.
+// Keep all translations in CSS-pixel-relative percentages, independent of device pixel ratio.
+function moveCenter(x,y){
+  cfg.x=clamp(Math.round(x),0,100);
+  cfg.y=clamp(Math.round((y+cfg.size/2)*2)/2,0,170);
+  renderCamera();update();
+}
+$('resetPosition').addEventListener('click',()=>moveCenter(50,50));
+let drag=null;
+const DRAG_THRESHOLD=5;
+stage.addEventListener('pointerdown',e=>{
+  if(drag||!e.isPrimary||e.button!==0)return;
+  drag={id:e.pointerId,startX:e.clientX,startY:e.clientY,lastX:e.clientX,lastY:e.clientY,moved:false};
+  stage.setPointerCapture(e.pointerId);
+});
+function movePointer(e){
+  if(!drag||drag.id!==e.pointerId)return;
+  if(!drag.moved){
+    if(Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)<DRAG_THRESHOLD)return;
+    drag.moved=true;
+  }
+  const dx=e.clientX-drag.lastX,dy=e.clientY-drag.lastY;
+  if(!dx&&!dy)return;
+  cfg.yaw=((cfg.yaw+dx*.6+180)%360+360)%360-180;
+  cfg.camPitch=clamp(cfg.camPitch+dy*.5,-90,90);
+  cfg.yaw=Math.round(cfg.yaw);cfg.camPitch=Math.round(cfg.camPitch);
+  drag.lastX=e.clientX;drag.lastY=e.clientY;
+  renderCamera();update();
+}
+stage.addEventListener('pointermove',movePointer);
+stage.addEventListener('pointerup',e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  movePointer(e);
+  if(!drag.moved){
+    const r=stage.getBoundingClientRect();
+    if(r.width&&r.height&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){
+      moveCenter((e.clientX-r.left)/r.width*100,(e.clientY-r.top)/r.height*100);
+    }
+  }
+  drag=null;
+  if(stage.hasPointerCapture(e.pointerId))stage.releasePointerCapture(e.pointerId);
+});
+for(const ev of ['pointercancel','lostpointercapture'])stage.addEventListener(ev,e=>{if(drag?.id===e.pointerId)drag=null});
+stage.addEventListener('wheel',e=>{e.preventDefault();cfg.size=clamp(cfg.size-Math.sign(e.deltaY)*3,15,140);renderCamera();update()},{passive:false});
 $('download').addEventListener('click',async()=>{if(!skin||loading||rig.failed)return;const n=Number($('resolution').value);$('download').disabled=true;try{rig.draw(n);const out=document.createElement('canvas');out.width=out.height=n;const ctx=out.getContext('2d');const mode=$('background').value;ctx.fillStyle=$('bgColor').value;if(mode==='solid')ctx.fillRect(0,0,n,n);if(mode==='circle'){ctx.beginPath();ctx.arc(n/2,n/2,n/2,0,Math.PI*2);ctx.fill()}ctx.drawImage(rig.canvas,0,0);rig.draw();const blob=await new Promise(resolve=>out.toBlob(resolve,'image/png'));if(!blob)throw Error('PNG export');const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`SkinToChibi-${n}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);status('saved')}catch(e){rig.draw();status('exportFail')}finally{$('download').disabled=false}});
 translate();bg();if(!rig.failed)load('./assets/demo-skin.png');else $('download').disabled=true;
