@@ -1,6 +1,6 @@
 # SkinToChibi
 
-v0.0.12
+v0.0.13
 
 **Your Skin. Your Chibi.**  
 自分のスキンを、ミニキャラに。
@@ -15,7 +15,7 @@ Minecraftスキンから2.4頭身の3Dミニキャラ画像や通常の4頭身�
 - 透過・単色・円形背景、カラーチャート（84色）・自由なカラーピッカー
 - 正方形／円形プレビュー（出力は常に正方形）、小 512 / 中 1024（初期値）/ 大 2048 px のPNG保存
 - 外周線とパーツ境界線を独立調整（白・黒・灰、0～10px、初期値0）
-- ドロップシャドウ（濃さ・距離・ぼかし）と足元の影（濃さ）を独立して設定、初期値OFF。足元の影はポーズに追従する2Dの簡易影。
+- ドロップシャドウ（なし・やわらかい・はっきり、4方向、濃さ・距離・ぼかし）と足元の影（濃さ）を独立して設定、初期値OFF。足元の影はポーズに追従する2Dの簡易影。
 - 画像コピー（PNG、選択した解像度と背景・輪郭線・影を反映）。HTTPSまたはlocalhost、対応ブラウザが必要です。貼り付け先によって透過が維持されない場合があります。
 - 日本語 / English、レスポンシブUI
 
@@ -151,3 +151,13 @@ JavaScript構文検査、合成マスクを用いた輪郭処理の単体テス�
 ## v0.0.12
 
 Added independent drop and ground shadows (off by default) and PNG clipboard copy. Download and copy share one export compositor. Clipboard access requires a supported browser and secure context (HTTPS or localhost). Some destination apps may discard transparency.
+
+
+## v0.0.13
+
+- ドロップシャドウに「なし」「やわらかい」（濃さ30%、距離5px、ぼかし12px）「はっきり」（65%、8px、2px）のプリセットを追加。手動調整で数値が異なる場合はカスタム表示。
+- 向きを右下（初期値）、左下、右上、左上から選択。従来の距離設定と同じく512px基準で各軸の移動量を指定します。
+- プリセット選択は影の向きや足元の影を変更しません。なしを選ぶとドロップシャドウのみOFFになり、手動設定値は保持します。影全体のリセットは両方の影をOFFに戻します。
+- プレビュー・PNG・画像コピーに同じ影の合成処理を使用。既存の60ポーズと3D描画は変更なし。
+- Drop shadow presets (None, Soft, Crisp), four diagonal directions and manual adjustment; ground shadow is unchanged.
+- 検証：JavaScript構文と全5本の単体テスト（影の4方向・3解像度を含む）は成功。ChromiumのローカルHTTPアクセスが制限されたため、ブラウザの実描画・操作・コピーは未確認です。

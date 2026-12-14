@@ -1,5 +1,24 @@
 // Screen-space shadows: render behind the already outlined character.
-export const SHADOW_DEFAULTS = Object.freeze({dropShadow:false,dropOpacity:35,dropDistance:5,dropBlur:6,groundShadow:false,groundOpacity:25});
+export const SHADOW_DEFAULTS = Object.freeze({dropShadow:false,dropOpacity:35,dropDistance:5,dropBlur:6,dropDirection:"downRight",groundShadow:false,groundOpacity:25});
+// Distances are measured along each axis, retaining the v0.0.12 default offset.
+export const SHADOW_PRESETS=Object.freeze({
+  none:Object.freeze({dropShadow:false}),
+  soft:Object.freeze({dropShadow:true,dropOpacity:30,dropDistance:5,dropBlur:12}),
+  crisp:Object.freeze({dropShadow:true,dropOpacity:65,dropDistance:8,dropBlur:2}),
+});
+export const SHADOW_DIRECTIONS=Object.freeze({
+  downRight:Object.freeze([1,1]),downLeft:Object.freeze([-1,1]),
+  upRight:Object.freeze([1,-1]),upLeft:Object.freeze([-1,-1]),
+});
+export function activeShadowPreset(c){
+  if(!c.dropShadow)return 'none';
+  return ['soft','crisp'].find(id=>Object.entries(SHADOW_PRESETS[id]).every(([key,value])=>c[key]===value))||'custom';
+}
+export function shadowOffset(c,w,h){
+  const [x,y]=Object.hasOwn(SHADOW_DIRECTIONS,c.dropDirection)?SHADOW_DIRECTIONS[c.dropDirection]:SHADOW_DIRECTIONS.downRight;
+  const d=clamp(c.dropDistance,0,20)*Math.min(w,h)/512;
+  return [x*d,y*d];
+}
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const transform=(m,v)=>[0,1,2,3].map(i=>m[i]*v[0]+m[i+4]*v[1]+m[i+8]*v[2]+m[i+12]*v[3]);
 export function projectPoint(pv,mat,point,w,h){
@@ -34,7 +53,7 @@ export function paintShadows(ctx,source,c,ground){
   if(c.dropShadow&&c.dropOpacity>0){
     ctx.shadowColor=`rgba(0,0,0,${clamp(c.dropOpacity,0,100)/100})`;
     ctx.shadowBlur=clamp(c.dropBlur,0,20)*s;
-    ctx.shadowOffsetX=ctx.shadowOffsetY=clamp(c.dropDistance,0,20)*s;
+    [ctx.shadowOffsetX,ctx.shadowOffsetY]=shadowOffset(c,w,h);
   }
   ctx.drawImage(source,0,0);ctx.restore();
 }

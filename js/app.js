@@ -1,5 +1,5 @@
 import { SkinRig, normalizeSkin, proportions } from './renderer.js';
-import { SHADOW_DEFAULTS } from './shadow.js';
+import { SHADOW_DEFAULTS, SHADOW_PRESETS, SHADOW_DIRECTIONS, activeShadowPreset } from './shadow.js';
 import { parts, base, zeroOffsets, defaultJoints, presetGroups, makePreset } from './presets.js';
 const $=id=>document.getElementById(id);
 const ja={local:'ブラウザ内処理',tagline:'自分のスキンを、ミニキャラに。',heads:'頭身',preview:'プレビュー',resetView:'視点リセット',drag:'クリックで移動・ドラッグで回転・スクロールで拡大縮小',resolution:'出力サイズ',download:'PNGを保存 ↓',skin:'スキン',sample:'サンプル',choose:'PNGを選択 / ドロップ',arm:'腕のモデル',auto:'自動',classic:'ワイド',slim:'スリム',pose:'ポーズ',reset:'リセット',poseHint:'左右はキャラクターから見た方向です。',camera:'カメラ・配置',appearance:'外観',lighting:'ライティング',shaded:'陰影あり',flat:'フラット',overlay:'スキンの2層目',layer3d:'2層目を立体化',background:'背景',transparent:'透過',solid:'単色',circle:'円形',disclaimer:'Minecraft非公式のファンメイドツールです。Mojang / Microsoftとは関係ありません。',credit:'描画エンジンは',based:'を元に改変。',head:'頭',body:'胴体',armR:'右腕',armL:'左腕',legR:'右脚',legL:'左脚',pitch:'前後 X',yaw:'左右 Y',roll:'傾き Z',angle:'水平回転',viewPitch:'上下回転',zoom:'拡大率',posX:'横位置',posY:'縦位置',thick:'厚み',stand:'基本',wave:'手を振る',jump:'ジャンプ',run:'走る',sit:'座る',cheer:'バンザイ',ready:'スキンを読み込みました。',invalid:'PNGスキンを読み込めませんでした。対応サイズを確認してください。',saved:'PNGを保存しました。',exportFail:'PNG保存に失敗しました。',webgl:'WebGLが利用できません。別のブラウザをお試しください。'};
@@ -14,6 +14,8 @@ Object.assign(ja,{"skinRights":"ご自身が作成したスキン、または利
 Object.assign(en,{"skinRights":"Please use only skin images you have the right to use, such as skins you created or have permission to use.","usageTitle":"Usage notes","imageRights":"You may use generated images for profile pictures, thumbnails, and other purposes, subject to the usage terms of the original skin. Do not infringe upon the rights of others.","imagePrivacy":"Skin images and generated images are processed locally in your browser. This tool does not upload or store them on a server."});
 Object.assign(ja,{shadow:'影',dropShadow:'ドロップシャドウ',groundShadow:'足元の影',dropOpacity:'濃さ (%)',dropDistance:'距離 (px)',dropBlur:'ぼかし (px)',groundOpacity:'濃さ (%)',shadowHint:'影はプレビューとPNG・コピーに反映されます。距離とぼかしは512px基準です。',copyImage:'画像をコピー',copied:'画像をクリップボードにコピーしました。',copyFail:'画像をコピーできませんでした。PNG保存をご利用ください。',copyUnavailable:'このブラウザや接続環境では画像コピーが利用できません。PNG保存をご利用ください。'});
 Object.assign(en,{shadow:'Shadows',dropShadow:'Drop shadow',groundShadow:'Ground shadow',dropOpacity:'Opacity (%)',dropDistance:'Distance (px)',dropBlur:'Blur (px)',groundOpacity:'Opacity (%)',shadowHint:'Shadows appear in the preview and exported/copied images. Distance and blur are relative to 512 px.',copyImage:'Copy image',copied:'Image copied to clipboard.',copyFail:'Could not copy the image. Please use Save PNG.',copyUnavailable:'Image copying is unavailable in this browser or connection. Please use Save PNG.'});
+Object.assign(ja,{shadowPreset:'影のプリセット',shadowNone:'なし',shadowSoft:'やわらかい',shadowCrisp:'はっきり',shadowCustom:'カスタム',shadowDirection:'影の向き',downRight:'右下 ↘',downLeft:'左下 ↙',upRight:'右上 ↗',upLeft:'左上 ↖'});
+Object.assign(en,{shadowPreset:'Shadow presets',shadowNone:'None',shadowSoft:'Soft',shadowCrisp:'Crisp',shadowCustom:'Custom',shadowDirection:'Shadow direction',downRight:'Bottom right ↘',downLeft:'Bottom left ↙',upRight:'Top right ↗',upLeft:'Top left ↖'});
 let lang=(navigator.language||'en').startsWith('ja')?'ja':'en';try{const saved=localStorage.getItem('stc-language');if(saved==='ja'||saved==='en')lang=saved}catch{}
 const t=k=>(lang==='ja'?ja:en)[k]||k;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -80,7 +82,30 @@ function renderShadows(){
     const check=document.createElement('input');check.type='checkbox';check.id=key;check.checked=cfg[key];
     check.addEventListener('change',()=>{cfg[key]=check.checked;renderShadows();update()});
     label.append(text,check);section.append(label);
-    if(cfg[key])for(const [name,min,max] of sliders)range(section,t(name),min,max,cfg[name],1,v=>{cfg[name]=v;update()});
+    let syncPreset=()=>{};
+    if(key==='dropShadow'){
+      const header=document.createElement('div');header.className='shadow-preset-heading';
+      const title=document.createElement('span');title.className='control-title';title.textContent=t('shadowPreset');
+      const custom=document.createElement('small');custom.textContent=t('shadowCustom');custom.setAttribute('aria-live','polite');
+      header.append(title,custom);section.append(header);
+      const row=document.createElement('div');row.className='shadow-presets';row.setAttribute('role','group');row.setAttribute('aria-label',t('shadowPreset'));
+      for(const [id,name] of [['none','shadowNone'],['soft','shadowSoft'],['crisp','shadowCrisp']]){
+        const b=btn(t(name),()=>{Object.assign(cfg,SHADOW_PRESETS[id]);renderShadows();update()});
+        b.dataset.shadowPreset=id;row.append(b);
+      }
+      section.append(row);
+      syncPreset=()=>{const active=activeShadowPreset(cfg);custom.hidden=active!=='custom';for(const b of row.children){const on=b.dataset.shadowPreset===active;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));}};
+      syncPreset();
+      if(cfg.dropShadow){
+        const direction=document.createElement('label');direction.className='line';
+        const name=document.createElement('span');name.textContent=t('shadowDirection');
+        const select=document.createElement('select');select.id='dropDirection';
+        for(const id of Object.keys(SHADOW_DIRECTIONS)){const option=document.createElement('option');option.value=id;option.textContent=t(id);select.append(option);}
+        select.value=cfg.dropDirection;select.addEventListener('change',()=>{cfg.dropDirection=select.value;update()});
+        direction.append(name,select);section.append(direction);
+      }
+    }
+    if(cfg[key])for(const [name,min,max] of sliders)range(section,t(name),min,max,cfg[name],1,v=>{cfg[name]=v;syncPreset();update()});
     host.append(section);
   }
 }

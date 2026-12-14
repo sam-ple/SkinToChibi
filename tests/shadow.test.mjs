@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {SHADOW_DEFAULTS,projectPoint,footShadowGeometry,shadowEnabled,paintShadows} from '../js/shadow.js';
+import {SHADOW_DEFAULTS,SHADOW_PRESETS,SHADOW_DIRECTIONS,activeShadowPreset,shadowOffset,projectPoint,footShadowGeometry,shadowEnabled,paintShadows} from '../js/shadow.js';
 import {M4,partMatrices,proportions,bentLimbMatrix,jointAngle} from '../js/renderer.js';
 import {presets,makePreset} from '../js/presets.js';
 assert.equal(shadowEnabled(SHADOW_DEFAULTS),false);
@@ -19,3 +19,24 @@ const calls=[];const ctx={clearRect:(...a)=>calls.push(['clear',...a]),save(){},
 paintShadows(ctx,{width:1024,height:1024},{...SHADOW_DEFAULTS,dropShadow:true,groundShadow:true},{x:100,y:100,rx:20,ry:5});
 assert.deepEqual(calls,[['clear',0,0,1024,1024],['ground'],['character',10,12]]);
 console.log('PASS shadow switches, projected feet for 120 poses/body combinations, output scaling and compositing order');
+
+assert.equal(activeShadowPreset(SHADOW_DEFAULTS),'none');
+assert.equal(activeShadowPreset({...SHADOW_DEFAULTS,dropShadow:true}),'custom');
+for(const id of ['soft','crisp']){
+  const c={...SHADOW_DEFAULTS,groundShadow:true,groundOpacity:45,dropDirection:'upLeft',...SHADOW_PRESETS[id]};
+  assert.equal(activeShadowPreset(c),id);
+  assert.equal(activeShadowPreset({...c,dropBlur:c.dropBlur+1}),'custom');
+  assert.equal(c.groundShadow,true);assert.equal(c.groundOpacity,45);assert.equal(c.dropDirection,'upLeft');
+  const disabled={...c,...SHADOW_PRESETS.none};
+  assert.equal(activeShadowPreset(disabled),'none');assert.equal(disabled.dropOpacity,c.dropOpacity);assert.equal(disabled.dropDirection,c.dropDirection);
+}
+for(const [id,[x,y]] of Object.entries(SHADOW_DIRECTIONS))for(const n of [512,1024,2048]){
+  const c={...SHADOW_DEFAULTS,dropShadow:true,dropDirection:id};
+  const d=5*n/512;
+  assert.deepEqual(shadowOffset(c,n,n),[x*d,y*d]);
+  calls.length=0;ctx.drawImage=function(){calls.push(['offset',this.shadowOffsetX,this.shadowOffsetY,this.shadowBlur])};
+  paintShadows(ctx,{width:n,height:n},c,null);
+  assert.deepEqual(calls,[['clear',0,0,n,n],['offset',x*d,y*d,6*n/512]]);
+}
+assert.deepEqual(shadowOffset({...SHADOW_DEFAULTS,dropDirection:'invalid'},512,512),[5,5]);
+console.log('PASS presets, custom state, direction preservation and four directions at three output sizes');
