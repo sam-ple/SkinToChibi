@@ -39,4 +39,4 @@ for(const arm of ['classic','slim']){
     }
   }
 }
-console.log('PASS both body proportions, all 20 presets, classic/slim arm transforms and hinge geometry');
+console.log('PASS both body proportions, all 60 presets, classic/slim arm transforms and hinge geometry');
