@@ -1,6 +1,6 @@
 # SkinToChibi
 
-v0.0.16
+v0.0.17
 
 **Your Skin. Your Chibi.**  
 自分のスキンを、ミニキャラに。
@@ -25,13 +25,13 @@ Minecraftスキンから2.4頭身の3Dミニキャラ画像や通常の4頭身�
 
 ## 利用上の注意 / Usage notes
 
-ご自身が作成したスキン、または利用許可を得ているなど、使用する権利のあるスキン画像のみご使用ください。
+**ご自身が作成したスキン、または利用許可を得ているなど、使用する権利のあるスキン画像のみご使用ください。**
 
 生成した画像は、元のスキンの利用条件に従って、プロフィール画像やサムネイルなどにご使用ください。第三者の権利を侵害する利用は禁止します。
 
 スキン画像および生成画像はブラウザ内で処理され、本ツールからサーバーへの送信・保存は行いません。
 
-Please use only skin images you have the right to use, such as skins you created or have permission to use.
+**Please use only skin images you have the right to use, such as skins you created or have permission to use.**
 
 You may use generated images for profile pictures, thumbnails, and other purposes, subject to the usage terms of the original skin. Do not infringe upon the rights of others.
 
@@ -58,9 +58,16 @@ python3 -m http.server 8000
 
 静的ファイルなので、他の静的ホスティングでも利用できます。
 
+## 運営・お問い合わせ / Maintainer & contact
+
+- 運営・開発 / Developed and maintained by: くろかど / Crocado ([GitHub @sam-ple](https://github.com/sam-ple))
+- お問い合わせ / Contact: [X (@96ru)](https://x.com/96ru)
+
 ## Credit / License
 
-SkinToChibi is an independent fan-made project, not affiliated with Mojang or Microsoft.
+Minecraftの非公式ファンメイドツールです。MojangおよびMicrosoftによる承認を受けたものではなく、両社とは関係ありません。
+
+SkinToChibi is an independent fan-made tool for Minecraft, not approved by or affiliated with Mojang or Microsoft.
 
 The WebGL rendering and skin normalization code is adapted from [BlockTuber](https://github.com/rikeigakaridev-crypto/blocktuber), originally developed by shin_rikeigakari (MIT License). The original copyright notice and license are retained in `LICENSE` and `js/renderer.js`. The editor interface and pose/export functionality are developed separately for SkinToChibi. The included sample skin is an original sample for this project.
 

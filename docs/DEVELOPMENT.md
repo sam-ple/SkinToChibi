@@ -123,6 +123,13 @@ Added independent drop and ground shadows (off by default) and PNG clipboard cop
 - READMEを現行仕様中心に整理し、過去の変更内容・検証結果は本ファイルに移動。ユーザー名取得の検討結果は `TECHNICAL-NOTES.md` に記録。外部API連携は未実装。
 - 検証：Node.js v22.16.0で全JSの構文検査と全7本の単体テスト（body-types, joints, outline, pose-tools, presets, shadow, trim）に成功。新規テストは3解像度、薄い半透明画素、空画像・全画面・1画素、切り抜き座標を検証。Canvasの切り抜き呼び出しはモックで検査した。ブラウザ上の実描画、クリップボード、Canvaへの貼り付け、モバイルUIは今回未検証。
 
+## v0.0.17（2026-12-14）
+
+- 最新GitHub main（`98ddce996589ddcc01b541df52e50b7e19e26b53`）を基準に、フッターとREADMEへ運営・開発者「くろかど / Crocado」、GitHub（@sam-ple）、お問い合わせ先（X @96ru）を日英で追加。メールアドレスは公開しない。外部リンクは利用者の操作で開く通常のリンクのみ。
+- スキン読み込み直下の既存の利用権に関する注意文をマゼンタ（#C02668）、太字（700）、12pxに変更。日英で共通のスタイルを使用。READMEは日英とも太字で強調。確認操作は追加しない。
+- Mojang / Microsoftによる承認を受けていない非公式ツールである旨を日英で明確化。元のMITライセンス・BlockTuberへのクレジット・`.nojekyll` は維持。描画、ポーズ、画像処理、保存・コピー、プライバシー方針は変更なし。
+- 検証：Node.js v22.16.0で全JSの構文検査と既存7本の単体テストに成功。HTMLの翻訳キー・外部リンク・README・強調スタイルを静的検査し、白背景に対する文字色のコントラスト比は約5.65:1。Chromiumの実行はGPU初期化エラーとタイムアウトにより未確認。実機の表示・言語切替・リンク先の受信設定・Minecraft利用ガイドラインへの適合性は未確認。
+
 ### テスト実行 / Run tests
 
 Node.js 22以降で、リポジトリのルートから実行：
