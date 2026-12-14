@@ -22,6 +22,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 "use strict";
+import {applyOutlines,decodePartIds} from "./outline.js";
 function loadImage(src) {
   return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; });
 }
@@ -193,11 +194,12 @@ varying vec2 vUV; varying vec3 vN;
 void main() { vUV = aUV; vec3 sx = uM[0].xyz; vec3 sy = uM[1].xyz; vec3 sz = uM[2].xyz; vN = sx * aN.x / dot(sx,sx) + sy * aN.y / dot(sy,sy) + sz * aN.z / dot(sz,sz); gl_Position = uPV * uM * vec4(aPos, 1.0); }`;
 const FS = `
 precision mediump float;
-uniform sampler2D uTex; uniform float uShade;
+uniform sampler2D uTex; uniform float uShade; uniform float uPartId;
 varying vec2 vUV; varying vec3 vN;
 void main() {
   vec4 c = texture2D(uTex, vUV);
   if (c.a < 0.5) discard;
+  if (uPartId > 0.0) { gl_FragColor = vec4(uPartId, 0.0, 0.0, 1.0); return; }
   vec3 L = normalize(vec3(-0.35, 0.8, 0.6));
   float l = min(1.0, 0.6 + 0.45 * max(dot(normalize(vN), L), 0.0));
   gl_FragColor = vec4(c.rgb * mix(1.0, l, uShade), 1.0);
@@ -212,9 +214,14 @@ class SkinRig {
     this.skin = null;
     this.parts = null;
     this.p = {};
-    const cv = this.canvas = document.createElement("canvas");
+    const cv = this.renderCanvas = this.canvas = document.createElement("canvas");
     cv.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block";
     host.appendChild(cv);
+    this.composite = document.createElement("canvas");
+    this.composite.style.cssText = cv.style.cssText;
+    this.composite.style.display = "none";
+    host.appendChild(this.composite);
+    this.compositeCtx = this.composite.getContext("2d", {willReadFrequently:true});
     const gl = this.gl = cv.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: true, preserveDrawingBuffer: true });
     if (!gl) { this.failed = true; return; }
     const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.error(gl.getShaderInfoLog(s)); gl.deleteShader(s); return null; } return s; };
@@ -228,7 +235,7 @@ class SkinRig {
     this.loc = {
       aPos: gl.getAttribLocation(pr, "aPos"), aUV: gl.getAttribLocation(pr, "aUV"), aN: gl.getAttribLocation(pr, "aN"),
       uPV: gl.getUniformLocation(pr, "uPV"), uM: gl.getUniformLocation(pr, "uM"),
-      uTex: gl.getUniformLocation(pr, "uTex"), uShade: gl.getUniformLocation(pr, "uShade"),
+      uTex: gl.getUniformLocation(pr, "uTex"), uShade: gl.getUniformLocation(pr, "uShade"), uPartId: gl.getUniformLocation(pr,"uPartId"),
     };
     this.tex = gl.createTexture();
     new ResizeObserver(() => this.draw()).observe(host);
@@ -309,7 +316,7 @@ class SkinRig {
     return { x: r.left + r.width * c.x / 100, y: r.top + r.height * (c.y / 100 - (1 - proportions(c).head / 2 / proportions(c).height) * c.size / 100), w: r.width, h: r.height };
   }
 
-  pose(p, offsets = {}) { this.p = p; this.offsets = offsets; this.draw(); }
+  pose(p, offsets = {}, redraw = true) { this.p = p; this.offsets = offsets; if(redraw)this.draw(); }
 
   // スキン画像の一部を差し替えて表示する（元の画像 this.pixels は変えない）。data は w×h の RGBA。
   // 追加機能（表情など）用。次に描くときから反映される。
@@ -323,14 +330,14 @@ class SkinRig {
 
   draw(outputSize) {
     if (this.failed) return;
-    const gl = this.gl, cv = this.canvas, c = this.cfg, p = this.p;
+    const gl = this.gl, cv = this.renderCanvas, c = this.cfg, p = this.p;
     const dpr = window.devicePixelRatio || 1;
     const W = outputSize || Math.max(1, Math.round(this.host.clientWidth * dpr)), H = outputSize || Math.max(1, Math.round(this.host.clientHeight * dpr));
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
     gl.viewport(0, 0, W, H);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    if (!this.parts) return;
+    if (!this.parts) { this.showComposite(false); return; }
 
     // カメラ：キャラの中心が (x%, 足元y% − 半身) に来るよう、視線は平行のまま投影をずらす
     const size = c.size / 100, fov = 18 * Math.PI / 180, f = 1 / Math.tan(fov / 2);
@@ -369,7 +376,8 @@ class SkinRig {
     gl.uniform1i(L.uTex, 0);
     gl.uniform1f(L.uShade, c.shade === "shaded" ? 1 : 0);
     gl.uniformMatrix4fv(L.uPV, false, PV);
-    const drawPart = (part, m) => {
+    const drawPart = (part, m, id=0) => {
+      gl.uniform1f(L.uPartId,id*32/255);
       gl.bindBuffer(gl.ARRAY_BUFFER, part.buf);
       gl.enableVertexAttribArray(L.aPos); gl.vertexAttribPointer(L.aPos, 3, gl.FLOAT, false, 32, 0);
       gl.enableVertexAttribArray(L.aUV);  gl.vertexAttribPointer(L.aUV, 2, gl.FLOAT, false, 32, 12);
@@ -377,7 +385,66 @@ class SkinRig {
       gl.uniformMatrix4fv(L.uM, false, m);
       gl.drawArrays(gl.TRIANGLES, 0, part.count);
     };
-    for (const [name, part] of Object.entries(this.parts)) if (mats[name]) drawPart(part, mats[name]);
+    const entries = Object.entries(this.parts).filter(([name])=>mats[name]);
+    for (const [name, part] of entries) drawPart(part, mats[name]);
+    if (!(c.outerWidth>0 || c.innerWidth>0)) { this.showComposite(false); return; }
+    const out=this.composite, ctx=this.compositeCtx;
+    if(out.width!==W||out.height!==H){out.width=W;out.height=H;}
+    ctx.clearRect(0,0,W,H);
+    ctx.drawImage(cv,0,0);
+    const im=ctx.getImageData(0,0,W,H);
+    let ids=null;
+    if(c.innerWidth>0){
+      // Separate ID/depth pass: no antialias mixing of body-part IDs.
+      try {
+        this.ensureIdTarget(W,H);
+        gl.bindFramebuffer(gl.FRAMEBUFFER,this.idTarget.fbo);
+        gl.viewport(0,0,W,H);
+        gl.disable(gl.DITHER);
+        gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+        entries.forEach(([name,part],i)=>drawPart(part,mats[name],i+1));
+        const raw=new Uint8Array(W*H*4);
+        gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,raw);
+        ids=decodePartIds(raw,W,H);
+      } finally {
+        gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+        gl.enable(gl.DITHER);
+        gl.uniform1f(L.uPartId,0);
+      }
+    }
+    applyOutlines(im.data,W,H,ids,c);
+    ctx.putImageData(im,0,0);
+    this.showComposite(true);
+  }
+
+  showComposite(on){
+    this.renderCanvas.style.display=on?"none":"block";
+    this.composite.style.display=on?"block":"none";
+    this.canvas=on?this.composite:this.renderCanvas;
+  }
+
+  ensureIdTarget(w,h){
+    const gl=this.gl;
+    if(this.idTarget?.w===w&&this.idTarget?.h===h)return;
+    if(this.idTarget){gl.deleteFramebuffer(this.idTarget.fbo);gl.deleteTexture(this.idTarget.tex);gl.deleteRenderbuffer(this.idTarget.depth);this.idTarget=null;}
+    const fbo=gl.createFramebuffer(),tex=gl.createTexture(),depth=gl.createRenderbuffer();
+    gl.bindTexture(gl.TEXTURE_2D,tex);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+    gl.bindRenderbuffer(gl.RENDERBUFFER,depth);
+    gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,w,h);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,depth);
+    const ok=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+    gl.bindRenderbuffer(gl.RENDERBUFFER,null);
+    gl.bindTexture(gl.TEXTURE_2D,this.tex);
+    if(!ok){gl.deleteFramebuffer(fbo);gl.deleteTexture(tex);gl.deleteRenderbuffer(depth);throw new Error("Part ID framebuffer unavailable");}
+    this.idTarget={w,h,fbo,tex,depth};
   }
 }
 
