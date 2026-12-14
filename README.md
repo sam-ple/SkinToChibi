@@ -83,3 +83,10 @@ JavaScript構文検査、合成マスクを用いた輪郭処理の単体テス�
 
 - Experimental elbow and knee joints added as an optional feature.
 - Joints are off by default, preserving the previous look.
+
+
+## v0.0.7
+
+- Fixed disconnected elbow/knee segments by clipping the original limb geometry at its midpoint, preserving its texture coordinates and dimensions.
+- Unbent limbs use the original mesh even with joints enabled. Bent limbs retain the selected outer-layer rendering mode. Knees bend backward, elbows forward.
+- Joint surfaces use neighboring skin colors; extreme bends can still show block-like creases or intersections.
