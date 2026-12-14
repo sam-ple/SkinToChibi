@@ -1,6 +1,7 @@
 import { SkinRig, normalizeSkin, proportions } from './renderer.js';
 import { SHADOW_DEFAULTS, SHADOW_PRESETS, activeShadowPreset } from './shadow.js';
 import { parts, base, zeroOffsets, defaultJoints, presetGroups, makePreset } from './presets.js';
+import { VIEW_PRESETS, activeView, mirrorPose, oppositePart } from './pose-tools.js';
 const $=id=>document.getElementById(id);
 const ja={local:'ブラウザ内処理',tagline:'自分のスキンを、ミニキャラに。',heads:'頭身',preview:'プレビュー',resetView:'視点リセット',drag:'クリックで移動・ドラッグで回転・スクロールで拡大縮小',resolution:'出力サイズ',download:'PNGを保存 ↓',skin:'スキン',sample:'サンプル',choose:'PNGを選択 / ドロップ',arm:'腕のモデル',auto:'自動',classic:'ワイド',slim:'スリム',pose:'ポーズ',reset:'リセット',poseHint:'左右はキャラクターから見た方向です。',camera:'カメラ・配置',appearance:'外観',lighting:'ライティング',shaded:'陰影あり',flat:'フラット',overlay:'スキンの2層目',layer3d:'2層目を立体化',background:'背景',transparent:'透過',solid:'単色',circle:'円形',disclaimer:'Minecraft非公式のファンメイドツールです。Mojang / Microsoftとは関係ありません。',credit:'描画エンジンは',based:'を元に改変。',head:'頭',body:'胴体',armR:'右腕',armL:'左腕',legR:'右脚',legL:'左脚',pitch:'前後 X',yaw:'左右 Y',roll:'傾き Z',angle:'水平回転',viewPitch:'上下回転',zoom:'拡大率',posX:'横位置',posY:'縦位置',thick:'厚み',stand:'基本',wave:'手を振る',jump:'ジャンプ',run:'走る',sit:'座る',cheer:'バンザイ',ready:'スキンを読み込みました。',invalid:'PNGスキンを読み込めませんでした。対応サイズを確認してください。',saved:'PNGを保存しました。',exportFail:'PNG保存に失敗しました。',webgl:'WebGLが利用できません。別のブラウザをお試しください。'};
 const en={local:'Local processing',tagline:'Turn your Minecraft skin into a mini character.',heads:'heads tall',preview:'Preview',resetView:'Reset view',drag:'Click to move · Drag to rotate · Scroll to zoom',resolution:'Export size',download:'Save PNG ↓',skin:'Skin',sample:'Sample',choose:'Select or drop a PNG',arm:'Arm model',auto:'Auto',classic:'Classic',slim:'Slim',pose:'Pose',reset:'Reset',poseHint:'Left and right refer to the character’s perspective.',camera:'Camera & framing',appearance:'Appearance',lighting:'Lighting',shaded:'Shaded',flat:'Flat',overlay:'Skin outer layer',layer3d:'3D outer layer',background:'Background',transparent:'Transparent',solid:'Solid',circle:'Circle',disclaimer:'Unofficial fan-made tool for Minecraft. Not affiliated with Mojang or Microsoft.',credit:'Rendering engine adapted from',based:'',head:'Head',body:'Body',armR:'Right arm',armL:'Left arm',legR:'Right leg',legL:'Left leg',pitch:'Pitch X',yaw:'Yaw Y',roll:'Roll Z',angle:'Rotation',viewPitch:'Elevation',zoom:'Zoom',posX:'Position X',posY:'Position Y',thick:'Thickness',stand:'Stand',wave:'Wave',jump:'Jump',run:'Run',sit:'Sit',cheer:'Cheer',ready:'Skin loaded.',invalid:'Could not load the PNG skin. Check supported dimensions.',saved:'PNG saved.',exportFail:'Could not save PNG.',webgl:'WebGL is unavailable. Try another browser.'};
@@ -16,6 +17,8 @@ Object.assign(ja,{shadow:'影',dropShadow:'ドロップシャドウ',groundShado
 Object.assign(en,{shadow:'Shadows',dropShadow:'Drop shadow',groundShadow:'Ground shadow',dropOpacity:'Opacity (%)',dropDistance:'Distance (px)',dropBlur:'Blur (px)',groundOpacity:'Opacity (%)',shadowHint:'Shadows appear in the preview and exported/copied images. Distance and blur are relative to 512 px.',copyImage:'Copy image',copied:'Image copied to clipboard.',copyFail:'Could not copy the image. Please use Save PNG.',copyUnavailable:'Image copying is unavailable in this browser or connection. Please use Save PNG.'});
 Object.assign(ja,{shadowPreset:'影のプリセット',shadowNone:'なし',shadowSoft:'やわらかい',shadowCustom:'カスタム',shadowDirection:'影の向き',downRight:'右下 ↘',downLeft:'左下 ↙',upRight:'右上 ↗',upLeft:'左上 ↖'});
 Object.assign(en,{shadowPreset:'Shadow presets',shadowNone:'None',shadowSoft:'Soft',shadowCustom:'Custom',shadowDirection:'Shadow direction',downRight:'Bottom right ↘',downLeft:'Bottom left ↙',upRight:'Top right ↗',upLeft:'Top left ↖'});
+Object.assign(ja,{viewPresets:'視点',viewFront:'正面',viewDiagonal:'斜め',viewBack:'背面',viewRight:'右側面',viewLeft:'左側面',viewTop:'真上',mirrorPose:'左右反転',mirrorHint:'ポーズのみ左右反転（スキンの模様は維持）'});
+Object.assign(en,{viewPresets:'View',viewFront:'Front',viewDiagonal:'Angled',viewBack:'Back',viewRight:'Right side',viewLeft:'Left side',viewTop:'Top',mirrorPose:'Mirror pose',mirrorHint:'Mirror the pose, not the skin texture'});
 let lang=(navigator.language||'en').startsWith('ja')?'ja':'en';try{const saved=localStorage.getItem('stc-language');if(saved==='ja'||saved==='en')lang=saved}catch{}
 const t=k=>(lang==='ja'?ja:en)[k]||k;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -81,7 +84,17 @@ function renderPose(){
   host.append(jWrap);
   const reset=btn(t('resetPart'),()=>{pose[selected]=base()[selected];offsets[selected]=[0,0,0];renderPose();rig.pose(pose,offsets)});reset.className='quiet part-reset';host.append(reset);
 }
-function renderCamera(){const host=$('cameraControls');host.replaceChildren();for(const [key,label,min,max,step] of [['yaw','angle',-180,180,1],['camPitch','viewPitch',-90,90,1],['size','zoom',15,140,1],['x','posX',0,100,1],['y','posY',0,170,.5]])range(host,t(label),min,max,cfg[key],step,v=>{cfg[key]=v;update()});}
+function syncViewButtons(){
+  const active=activeView(cfg);
+  for(const b of $('viewPresets').children){const on=b.dataset.view===active;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));}
+}
+function renderViewButtons(){
+  const host=$('viewPresets');host.replaceChildren();host.setAttribute('aria-label',t('viewPresets'));
+  for(const v of VIEW_PRESETS){const b=btn(t(v.id),()=>{cfg.yaw=v.yaw;cfg.camPitch=v.camPitch;renderCamera();update()});b.dataset.view=v.id;host.append(b);}
+  syncViewButtons();
+}
+function renderCamera(){const host=$('cameraControls');host.replaceChildren();for(const [key,label,min,max,step] of [['yaw','angle',-180,180,1],['camPitch','viewPitch',-90,90,1],['size','zoom',15,140,1],['x','posX',0,100,1],['y','posY',0,170,.5]])range(host,t(label),min,max,cfg[key],step,v=>{cfg[key]=v;syncViewButtons();update()});syncViewButtons();}
+$('mirrorPose').addEventListener('click',()=>{({pose,offsets,joints}=mirrorPose(pose,offsets,joints));selected=oppositePart(selected);renderPose();update()});
 function renderThickness(){const host=$('thickness');host.replaceChildren();if(cfg.overlay&&cfg.layer3d)range(host,t('thick'),1,6,cfg.thick,1,v=>{cfg.thick=v;update()});}
 function renderOutline(){
   const host=$('outlineControls');host.replaceChildren();
@@ -149,7 +162,7 @@ function renderPresets(){
     section.append(row);el.append(section);
   }
 }
-function translate(){document.documentElement.lang=lang;$('language').value=lang;document.querySelectorAll('[data-i]').forEach(el=>el.textContent=t(el.dataset.i));renderPose();renderCamera();renderPresets();renderThickness();renderOutline();renderShadows();syncBodyType();previewShape();syncChoices();status(rig.failed?'webgl':'');}
+function translate(){document.documentElement.lang=lang;$('language').value=lang;document.querySelectorAll('[data-i]').forEach(el=>el.textContent=t(el.dataset.i));$('mirrorPose').title=t('mirrorHint');renderPose();renderViewButtons();renderCamera();renderPresets();renderThickness();renderOutline();renderShadows();syncBodyType();previewShape();syncChoices();status(rig.failed?'webgl':'');}
 $('language').addEventListener('change',()=>{lang=$('language').value;try{localStorage.setItem('stc-language',lang)}catch{}translate()});
 async function load(src){const id=++ticket;loading=true;syncExportButtons();try{const normalized=await normalizeSkin(src);if(id!==ticket)return;skin=normalized.dataUrl;slim=normalized.slim;cfg.arm=$('arm').value==='auto'?(slim?'slim':'classic'):$('arm').value;await update();if(id===ticket)status('ready');}catch(e){if(id===ticket)status('invalid');}finally{if(id===ticket){loading=false;syncExportButtons();}}}
 async function file(f){if(!f)return;try{const sig=new Uint8Array(await f.slice(0,8).arrayBuffer());if(f.size>5*1024*1024||sig.length!==8||![137,80,78,71,13,10,26,10].every((v,i)=>sig[i]===v)){status('invalid');return}const url=URL.createObjectURL(f);try{await load(url)}finally{URL.revokeObjectURL(url)}}catch{status('invalid')}}
