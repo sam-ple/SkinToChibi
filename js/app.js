@@ -1,4 +1,4 @@
-import { serializePose, parsePose, MAX_POSE_BYTES } from './pose-file.js';
+import { serializePose, parsePose, MAX_POSE_BYTES, poseFilename } from './pose-file.js';
 import { trimTransparentCanvas } from './trim.js';
 import { SkinRig, normalizeSkin, proportions } from './renderer.js';
 import { SHADOW_DEFAULTS, SHADOW_PRESETS, activeShadowPreset } from './shadow.js';
@@ -117,7 +117,7 @@ $('savePose').addEventListener('click',()=>{
     const json=serializePose({pose,offsets,joints},name);
     const url=URL.createObjectURL(new Blob([json],{type:'application/json'}));
     try{
-      const a=document.createElement('a');a.href=url;a.download='SkinToChibi-pose.json';a.click();
+      const a=document.createElement('a');a.href=url;a.download=poseFilename();a.click();
       importedPoseName=name.trim();poseFileStatus('poseSaved');
     }finally{setTimeout(()=>URL.revokeObjectURL(url),3000);}
   }catch{poseFileStatus('poseSaveFail');}

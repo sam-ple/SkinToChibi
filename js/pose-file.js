@@ -43,3 +43,11 @@ export function parsePose(text) {
   if (typeof text !== 'string' || new TextEncoder().encode(text).length > MAX_POSE_BYTES) fail();
   return validate(JSON.parse(text.replace(/^\uFEFF/, '')));
 }
+
+// Use the user's local save time, only in the filename (not in the JSON).
+export function poseFilename(date = new Date()) {
+  const pad = n => String(n).padStart(2, '0');
+  const day = String(date.getFullYear()).padStart(4, '0') + pad(date.getMonth() + 1) + pad(date.getDate());
+  const time = pad(date.getHours()) + pad(date.getMinutes()) + pad(date.getSeconds());
+  return `SkinToChibi-pose-${day}-${time}.json`;
+}

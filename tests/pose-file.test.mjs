@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { presets, makePreset, parts } from '../js/presets.js';
 import { mirrorPose } from '../js/pose-tools.js';
-import { serializePose, parsePose, POSE_FORMAT, POSE_VERSION, MAX_POSE_BYTES } from '../js/pose-file.js';
+import { serializePose, parsePose, POSE_FORMAT, POSE_VERSION, MAX_POSE_BYTES, poseFilename } from '../js/pose-file.js';
 
 for(const {id} of presets){
   for(const p of [makePreset(id), (()=>{const p=makePreset(id);return mirrorPose(p.pose,p.offsets,p.joints)})()]){
@@ -41,3 +41,11 @@ assert.throws(()=>parsePose(json+' '.repeat(MAX_POSE_BYTES)));
 assert.throws(()=>parsePose('あ'.repeat(MAX_POSE_BYTES/2)));
 assert.equal({}.polluted,undefined);
 console.log('Pose exchange: all 60 presets and mirrored poses round-trip; bounds, disabled joints, names, schema, size and invalid inputs passed');
+
+// Local calendar time, with zero padding and no schema changes.
+assert.equal(poseFilename(new Date(2026, 11, 14, 17, 1, 5)), 'SkinToChibi-pose-20261214-170105.json');
+assert.equal(poseFilename(new Date(2027, 0, 2, 0, 3, 4)), 'SkinToChibi-pose-20270102-000304.json');
+assert.equal(poseFilename(new Date(2026, 11, 31, 23, 59, 59)), 'SkinToChibi-pose-20261231-235959.json');
+assert.match(poseFilename(), /^SkinToChibi-pose-\d{8}-\d{6}\.json$/);
+assert.deepEqual(Object.keys(JSON.parse(json)), ['format','version','name','pose','offsets','joints']);
+console.log('Pose filename: local date/time, zero padding, year boundary and unchanged JSON schema passed');

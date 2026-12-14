@@ -1,6 +1,6 @@
 # SkinToChibi
 
-v0.0.18
+v0.0.19
 
 **Your Skin. Your Chibi.**  
 自分のスキンを、ミニキャラに。
@@ -26,9 +26,9 @@ Minecraftスキンから2.4頭身の3Dミニキャラ画像や通常の4頭身�
 
 ## ポーズの保存・共有 / Pose exchange
 
-「ポーズを保存」で現在のポーズをJSONファイルに保存し、「ポーズを読み込む」で現在のスキン・体型・外観を維持したまま適用できます。名前は任意です。体型や腕モデルが異なると見た目も変わることがあります。読み込みは現在のポーズを置き換えますが、プリセット一覧には追加しません。JSONはブラウザ内で処理し、サーバーへ送信しません。対応形式は SkinToChibi pose v1、最大16 KiBです。
+「ポーズを保存」で現在のポーズをJSONファイルに保存し、「ポーズを読み込む」で現在のスキン・体型・外観を維持したまま適用できます。名前は任意です。ファイル名には端末のローカル保存日時が自動で付きます（例：`SkinToChibi-pose-20261214-170105.json`、YYYYMMDD-HHMMSS）。JSON内部には日時を追加しません。体型や腕モデルが異なると見た目も変わることがあります。読み込みは現在のポーズを置き換えますが、プリセット一覧には追加しません。JSONはブラウザ内で処理し、サーバーへ送信しません。対応形式は SkinToChibi pose v1、最大16 KiBです。
 
-Save and load your current pose as JSON (optional name, rotations, offsets and joint settings). The current skin, proportions, arm model, camera and appearance are not changed. Loading replaces the current pose without adding a preset. Files are processed locally. Supported format: SkinToChibi pose v1, up to 16 KiB.
+Save and load your current pose as JSON (optional name, rotations, offsets and joint settings). The current skin, proportions, arm model, camera and appearance are not changed. Loading replaces the current pose without adding a preset. Files are processed locally. The filename includes the local save date and time (YYYYMMDD-HHMMSS, e.g. `SkinToChibi-pose-20261214-170105.json`); no timestamp is stored inside the JSON. Supported format: SkinToChibi pose v1, up to 16 KiB.
 
 作成したポーズは、[X (@96ru)](https://x.com/96ru) などで運営者に共有できます。公開プリセットへの採用は任意・個別確認となります。採用を希望する場合は、収録・改変・MITライセンスでの再配布を許可できる自作のポーズをご提供ください。クレジット掲載の希望もお知らせください。採用は保証されません。JSONの内容をテキストとして共有することもできます。
 
