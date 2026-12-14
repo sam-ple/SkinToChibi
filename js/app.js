@@ -1,3 +1,4 @@
+import { trimTransparentCanvas } from './trim.js';
 import { SkinRig, normalizeSkin, proportions } from './renderer.js';
 import { SHADOW_DEFAULTS, SHADOW_PRESETS, activeShadowPreset } from './shadow.js';
 import { parts, base, zeroOffsets, defaultJoints, presetGroups, makePreset } from './presets.js';
@@ -19,6 +20,8 @@ Object.assign(ja,{shadowPreset:'影のプリセット',shadowNone:'なし',shado
 Object.assign(en,{shadowPreset:'Shadow presets',shadowNone:'None',shadowSoft:'Soft',shadowCustom:'Custom',shadowDirection:'Shadow direction',downRight:'Bottom right ↘',downLeft:'Bottom left ↙',upRight:'Top right ↗',upLeft:'Top left ↖'});
 Object.assign(ja,{viewPresets:'視点',viewFront:'正面',viewDiagonal:'斜め',viewBack:'背面',viewRight:'右側面',viewLeft:'左側面',viewTop:'真上',mirrorPose:'左右反転',mirrorHint:'ポーズのみ左右反転（スキンの模様は維持）'});
 Object.assign(en,{viewPresets:'View',viewFront:'Front',viewDiagonal:'Angled',viewBack:'Back',viewRight:'Right side',viewLeft:'Left side',viewTop:'Top',mirrorPose:'Mirror pose',mirrorHint:'Mirror the pose, not the skin texture'});
+Object.assign(ja,{copyTrim:'コピー時に透明な余白を削除',copyTrimHint:'透過背景のときのみ。輪郭線・影を含めて切り抜きます。'});
+Object.assign(en,{copyTrim:'Trim transparent margins when copying',copyTrimHint:'Transparent backgrounds only. Includes outlines and shadows.'});
 let lang=(navigator.language||'en').startsWith('ja')?'ja':'en';try{const saved=localStorage.getItem('stc-language');if(saved==='ja'||saved==='en')lang=saved}catch{}
 const t=k=>(lang==='ja'?ja:en)[k]||k;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -184,7 +187,7 @@ const favorites=['#ffffff','#222222','#d9f1e9','#b8d8ed','#f3c7d8','#d7c8ec','#f
 const grays=Array.from({length:12},(_,i)=>{const v=Math.round(245-i*225/11).toString(16).padStart(2,'0');return `#${v}${v}${v}`});
 const colors=[...favorites,...grays,...[90,76,61,46,30].flatMap(l=>Array.from({length:12},(_,i)=>hslHex(i*30,72,l)))];
 for(const c of colors){const b=btn('',()=>{enableColor();$('bgColor').value=c;bg()});b.className='swatch';b.style.backgroundColor=c;b.dataset.color=c;b.title=c;b.setAttribute('aria-label',c);$('palette').append(b)}
-function bg(){syncChoices('background');const mode=$('background').value;const stage=$('stage').parentElement;const color=$('bgColor').value;stage.style.setProperty('--bg',mode==='transparent'?'transparent':color);stage.style.setProperty('--bg-radius',mode==='circle'?'50%':'0');$('colorValue').textContent=color;for(const b of $('palette').children)b.setAttribute('aria-pressed',String(mode!=='transparent'&&b.dataset.color===color));}
+function bg(){syncChoices('background');const mode=$('background').value;$('copyTrimRow').hidden=mode!=='transparent';$('copyTrim').disabled=mode!=='transparent';const stage=$('stage').parentElement;const color=$('bgColor').value;stage.style.setProperty('--bg',mode==='transparent'?'transparent':color);stage.style.setProperty('--bg-radius',mode==='circle'?'50%':'0');$('colorValue').textContent=color;for(const b of $('palette').children)b.setAttribute('aria-pressed',String(mode!=='transparent'&&b.dataset.color===color));}
 function enableColor(){if($('background').value==='transparent')$('background').value='solid';}
 $('background').addEventListener('change',bg);$('bgColor').addEventListener('input',()=>{enableColor();bg()});
 function previewShape(){const circle=$('previewShape').value==='circle';$('stage').parentElement.classList.toggle('circle-preview',circle);$('previewShape').title=circle?t('previewOnly'):'';document.querySelector('.preview-meta span:last-child').textContent=circle?t('previewOnly'):'1:1';}
@@ -201,7 +204,7 @@ for(const ev of ['pointercancel','lostpointercapture'])stage.addEventListener(ev
 stage.addEventListener('wheel',e=>{e.preventDefault();cfg.size=clamp(cfg.size-Math.sign(e.deltaY)*3,15,140);renderCamera();update()},{passive:false});
 let exporting=false;
 function syncExportButtons(){const disabled=loading||exporting||!skin||rig.failed;for(const id of ['download','copyImage'])$(id).disabled=disabled;}
-// Single composition path: clipboard and download use exactly the same PNG.
+// Shared composition path; optional trimming applies only to transparent-background clipboard copies.
 function makeExportCanvas(n){
   try{
     rig.draw(n);
@@ -212,7 +215,7 @@ function makeExportCanvas(n){
     ctx.drawImage(rig.canvas,0,0);return out;
   }finally{rig.draw()}
 }
-function makePNG(n){return new Promise((resolve,reject)=>{makeExportCanvas(n).toBlob(blob=>blob?resolve(blob):reject(new Error('PNG export')),'image/png')});}
+function makePNG(n,trim=false){return new Promise((resolve,reject)=>{const out=makeExportCanvas(n);const result=trim?trimTransparentCanvas(out):out;result.toBlob(blob=>blob?resolve(blob):reject(new Error('PNG export')),'image/png')});}
 function canExport(){return Boolean(skin&&!loading&&!exporting&&!rig.failed)}
 $('download').addEventListener('click',async()=>{
   if(!canExport())return;const n=Number($('resolution').value);exporting=true;syncExportButtons();
@@ -227,7 +230,8 @@ $('copyImage').addEventListener('click',async()=>{
     // Start clipboard.write in the click event, before awaiting PNG encoding.
     // Promise-backed ClipboardItem also preserves Safari's user-gesture requirement.
     const n=Number($('resolution').value);
-    const png=Promise.resolve().then(()=>makePNG(n));png.catch(()=>{});
+    const trim=$('background').value==='transparent'&&$('copyTrim').checked;
+    const png=Promise.resolve().then(()=>makePNG(n,trim));png.catch(()=>{});
     await navigator.clipboard.write([new ClipboardItem({'image/png':png})]);status('copied');
   }catch(e){status('copyFail')}finally{exporting=false;syncExportButtons()}
 });
