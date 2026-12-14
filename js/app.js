@@ -37,7 +37,7 @@ function renderOutline(){
       b.dataset.color=color;b.setAttribute('aria-pressed',String(cfg[key]===color));b.classList.toggle('active',cfg[key]===color);
       const dot=document.createElement('span');dot.className='outline-dot';dot.style.backgroundColor=color;dot.setAttribute('aria-hidden','true');b.append(dot,document.createTextNode(t(name)));colors.append(b);
     }
-    section.append(colors);range(section,t('lineWidth'),0,5,cfg[kind+'Width'],1,v=>{cfg[kind+'Width']=v;update()});host.append(section);
+    section.append(colors);range(section,t('lineWidth'),0,10,cfg[kind+'Width'],1,v=>{cfg[kind+'Width']=v;update()});host.append(section);
   }
 }
 $('resetOutline').addEventListener('click',()=>{Object.assign(cfg,{outerWidth:0,innerWidth:0,outerColor:'#ffffff',innerColor:'#808080'});renderOutline();update()});

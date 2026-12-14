@@ -16,6 +16,18 @@ for(const w of [512,1024,2048]){
   assert.deepEqual(pixel(b,mid,mid),[128,128,128,255]);
   assert.deepEqual(pixel(b,mid+scale,mid),[20,30,40,255]);
   assert.deepEqual(pixel(b,left,mid),[20,30,40,255]);
+  // Maximum width: independent outer and inner settings at every export size.
+  const outerMax=original.slice();applyOutlines(outerMax,w,h,ids,{...opts,outerWidth:10});
+  assert.deepEqual(pixel(outerMax,left-10*scale,mid),[255,255,255,255]);
+  assert.deepEqual(pixel(outerMax,left-10*scale-1,mid),[0,0,0,0]);
+  assert.deepEqual(pixel(outerMax,mid,mid),[20,30,40,255]);
+  const innerMax=original.slice();applyOutlines(innerMax,w,h,ids,{...opts,innerWidth:10});
+  assert.deepEqual(pixel(innerMax,mid+4*scale,mid),[128,128,128,255]);
+  assert.deepEqual(pixel(innerMax,mid+5*scale,mid),[20,30,40,255]);
+  assert.deepEqual(pixel(innerMax,left-1,mid),[0,0,0,0]);
+  const bothMax=original.slice();applyOutlines(bothMax,w,h,ids,{...opts,outerWidth:10,innerWidth:10});
+  assert.deepEqual(pixel(bothMax,left-10*scale,mid),[255,255,255,255]);
+  assert.deepEqual(pixel(bothMax,mid,mid),[128,128,128,255]);
   // Disabling outer line leaves background transparent; same part has no seam.
   const c=original.slice();ids.fill(1);applyOutlines(c,w,h,ids,{...opts,innerWidth:5});assert.deepEqual(c,original);
   console.log(`PASS ${w}×${h}: independent widths, proportional scaling, seam and alpha`);
