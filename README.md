@@ -77,3 +77,9 @@ JavaScript構文検査、合成マスクを用いた輪郭処理の単体テス�
 - 外周線・パーツ境界線ともに太さの調整範囲を0～10px（512px出力基準、1px刻み）に拡張しました。初期値は両方0px、色は白・黒・灰のままです。
 - 最大設定時の外周線は512 / 1024 / 2048px出力でそれぞれ10 / 20 / 40pxです。描画・合成処理とその他の機能はv0.0.4から変更していません。
 - 10px設定を含む合成マスクの単体テストを追加しました。実際のWebGL表示とPNG保存は実機確認が必要です。
+
+
+## v0.0.6
+
+- Experimental elbow and knee joints added as an optional feature.
+- Joints are off by default, preserving the previous look.

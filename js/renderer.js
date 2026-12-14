@@ -214,6 +214,7 @@ class SkinRig {
     this.skin = null;
     this.parts = null;
     this.p = {};
+    this.offsets = {};
     const cv = this.renderCanvas = this.canvas = document.createElement("canvas");
     cv.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block";
     host.appendChild(cv);
@@ -279,28 +280,38 @@ class SkinRig {
     const gl = this.gl, c = this.cfg, aw = c.arm === "slim" ? 3 : 4;
     const px = this.pixels, W = this.res || 64, R = W / 64, alphaAt = (x, y) => px[(y * W + x) * 4 + 3];
     const T = (c.thick || 3) / 10;
-    // [サイズ, 1層目uv, 2層目uv, 2層目のふくらみ, 立体化しない面（他パーツに接する面）]
-    // ふくらみは隣同士で変える。足は胴体（0.27）より小さく（0.20／0.21）して、腰の横で足と胴体の側面の間に 0.03 以上のすき間を作る
     const defs = {
       legR: [[4, 12, 4], [0, 16], [0, 32], 0.20, ["left"]],
-      // 2層目のふくらみは隣同士で少しずつ変え、同じ平面に重ならないようにする
       legL: [[4, 12, 4], [16, 48], [0, 48], 0.21, ["right"]],
       body: [[8, 12, 4], [16, 16], [16, 32], 0.27, ["top", "bottom"]],
       armR: [[aw, 12, 4], [40, 16], [40, 32], 0.25, []],
       armL: [[aw, 12, 4], [32, 48], [48, 48], 0.25, []],
       head: [[8, 8, 8], [0, 0], [32, 0], 0.5, ["bottom"]],
     };
+    const split = {
+      legRUpper: [[4, 6, 4], [0, 16], [0, 32], 0.20],
+      legRLower: [[4, 6, 4], [0, 22], [0, 38], 0.20],
+      legLUpper: [[4, 6, 4], [16, 48], [0, 48], 0.21],
+      legLLower: [[4, 6, 4], [16, 54], [0, 54], 0.21],
+      armRUpper: [[aw, 6, 4], [40, 16], [40, 32], 0.25],
+      armRLower: [[aw, 6, 4], [40, 22], [40, 38], 0.25],
+      armLUpper: [[aw, 6, 4], [32, 48], [48, 48], 0.25],
+      armLLower: [[aw, 6, 4], [32, 54], [48, 54], 0.25],
+    };
     if (this.parts) for (const p of Object.values(this.parts)) gl.deleteBuffer(p.buf);
     this.parts = {};
-    for (const [name, [tex, uv, ov, inf, skip]] of Object.entries(defs)) {
+    const build = (name, tex, uv, ov, inf, skip = []) => {
       const out = [];
       pushBox(out, tex, tex, uv[0], uv[1]);
       if (c.overlay) {
-        if (c.layer3d) pushVoxelLayer(out, tex, ov[0], ov[1], alphaAt, T, [], R);
+        const isSplit = /Upper|Lower/.test(name);
+        if (c.layer3d && !isSplit) pushVoxelLayer(out, tex, ov[0], ov[1], alphaAt, T, skip, R);
         else pushBox(out, tex.map(s => s + inf * 2), tex, ov[0], ov[1]);
       }
       this.parts[name] = this.makeBuf(out);
-    }
+    };
+    for (const [name, [tex, uv, ov, inf, skip]] of Object.entries(defs)) build(name, tex, uv, ov, inf, skip);
+    for (const [name, [tex, uv, ov, inf]] of Object.entries(split)) build(name, tex, uv, ov, inf, []);
   }
 
   makeBuf(out) {
@@ -349,23 +360,39 @@ class SkinRig {
     const PV = M4.mul(P, M4.t(0, -m.height / 2, -D));
 
     const aw = c.arm === "slim" ? 3 : 4;
-    // Rotate around the center of the model; each limb rotates around its own joint.
     const root = M4.chain(M4.t(0,m.height/2,0), M4.rx(c.camPitch), M4.ry(c.yaw), M4.t(0,-m.height/2,0));
     const rot = name => { const [x,y,z] = p[name] || [0,0,0]; return M4.chain(M4.ry(y),M4.rx(-x),M4.rz(z)); };
     const upper = M4.chain(root,M4.t(0,m.leg,0),rot("body"));
-    // Independent translations in model (or parent) axes, before joint rotation.
     const move = name => M4.t(...(this.offsets?.[name] || [0,0,0]));
     const g = 0.02;
     const armDepth = M4.chain(M4.t(0,0,0.005),M4.s(1,m.arm/12,0.98));
     const legDepth = M4.s(1,m.leg/12,0.97);
     const mats = {
-      legR: M4.chain(root,move("legR"),M4.t(-2-g/4,m.leg-g,0),rot("legR"),M4.t(0,-m.leg/2,0),legDepth),
-      legL: M4.chain(root,move("legL"),M4.t(2+g/4,m.leg-g,0),rot("legL"),M4.t(0,-m.leg/2,0),legDepth),
       body: M4.chain(upper,move("body"),M4.t(0,m.body/2,0),M4.s(.995,m.body/12,1)),
-      armR: M4.chain(upper,move("armR"),M4.t(-(4+aw/2+g),m.body*10/12,0),rot("armR"),M4.t(0,-m.arm/3,0),armDepth),
-      armL: M4.chain(upper,move("armL"),M4.t(4+aw/2+g,m.body*10/12,0),rot("armL"),M4.t(0,-m.arm/3,0),armDepth),
       head: M4.chain(upper,move("head"),M4.t(0,m.body+g,0),rot("head"),M4.t(0,m.head/2,.01),M4.s(1.01*m.head/8,m.head/8,m.head/8)),
     };
+    if (!c.joints) {
+      mats.legR = M4.chain(root,move("legR"),M4.t(-2-g/4,m.leg-g,0),rot("legR"),M4.t(0,-m.leg/2,0),legDepth);
+      mats.legL = M4.chain(root,move("legL"),M4.t(2+g/4,m.leg-g,0),rot("legL"),M4.t(0,-m.leg/2,0),legDepth);
+      mats.armR = M4.chain(upper,move("armR"),M4.t(-(4+aw/2+g),m.body*10/12,0),rot("armR"),M4.t(0,-m.arm/3,0),armDepth);
+      mats.armL = M4.chain(upper,move("armL"),M4.t(4+aw/2+g,m.body*10/12,0),rot("armL"),M4.t(0,-m.arm/3,0),armDepth);
+    } else {
+      const armSeg = m.arm / 2, legSeg = m.leg / 2;
+      const armSegScale = M4.chain(M4.t(0,0,0.005), M4.s(1,armSeg/12,0.98));
+      const legSegScale = M4.s(1,legSeg/12,0.97);
+      const shoulderR = M4.chain(upper,move("armR"),M4.t(-(4+aw/2+g),m.body*10/12,0),rot("armR"));
+      const shoulderL = M4.chain(upper,move("armL"),M4.t(4+aw/2+g,m.body*10/12,0),rot("armL"));
+      const hipR = M4.chain(root,move("legR"),M4.t(-2-g/4,m.leg-g,0),rot("legR"));
+      const hipL = M4.chain(root,move("legL"),M4.t(2+g/4,m.leg-g,0),rot("legL"));
+      mats.armRUpper = M4.chain(shoulderR,M4.t(0,-armSeg/2,0),armSegScale);
+      mats.armLUpper = M4.chain(shoulderL,M4.t(0,-armSeg/2,0),armSegScale);
+      mats.armRLower = M4.chain(shoulderR,M4.t(0,-armSeg,0),M4.rx(-(c.elbowR||0)),M4.t(0,-armSeg/2,0),armSegScale);
+      mats.armLLower = M4.chain(shoulderL,M4.t(0,-armSeg,0),M4.rx(-(c.elbowL||0)),M4.t(0,-armSeg/2,0),armSegScale);
+      mats.legRUpper = M4.chain(hipR,M4.t(0,-legSeg/2,0),legSegScale);
+      mats.legLUpper = M4.chain(hipL,M4.t(0,-legSeg/2,0),legSegScale);
+      mats.legRLower = M4.chain(hipR,M4.t(0,-legSeg,0),M4.rx(-(c.kneeR||0)),M4.t(0,-legSeg/2,0),legSegScale);
+      mats.legLLower = M4.chain(hipL,M4.t(0,-legSeg,0),M4.rx(-(c.kneeL||0)),M4.t(0,-legSeg/2,0),legSegScale);
+    }
 
     const L = this.loc;
     gl.useProgram(this.prog);
@@ -385,8 +412,9 @@ class SkinRig {
       gl.uniformMatrix4fv(L.uM, false, m);
       gl.drawArrays(gl.TRIANGLES, 0, part.count);
     };
-    const entries = Object.entries(this.parts).filter(([name])=>mats[name]);
-    for (const [name, part] of entries) drawPart(part, mats[name]);
+    const idFor = name => ({head:1,body:2,armR:3,armL:4,legR:5,legL:6,armRUpper:3,armRLower:3,armLUpper:4,armLLower:4,legRUpper:5,legRLower:5,legLUpper:6,legLLower:6}[name] || 0);
+    const entries = Object.entries(this.parts).filter(([name])=>mats[name]).map(([name,part])=>[name,part,mats[name],idFor(name)]);
+    for (const [name, part, mat] of entries) drawPart(part, mat);
     if (!(c.outerWidth>0 || c.innerWidth>0)) { this.showComposite(false); return; }
     const out=this.composite, ctx=this.compositeCtx;
     if(out.width!==W||out.height!==H){out.width=W;out.height=H;}
@@ -402,7 +430,7 @@ class SkinRig {
         gl.viewport(0,0,W,H);
         gl.disable(gl.DITHER);
         gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-        entries.forEach(([name,part],i)=>drawPart(part,mats[name],i+1));
+        entries.forEach(([name,part,mat,id])=>drawPart(part,mat,id));
         const raw=new Uint8Array(W*H*4);
         gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,raw);
         ids=decodePartIds(raw,W,H);
