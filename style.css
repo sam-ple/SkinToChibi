@@ -6,3 +6,6 @@
 
 /* Group static poses without changing the editor layout. */
 .presets{display:grid;gap:10px}.preset-group{display:grid;gap:5px;min-width:0}.preset-buttons{display:flex;flex-wrap:wrap;gap:6px}
+
+/* Keep usage notices readable without interrupting the editor. */
+.skin-rights{line-height:1.65}.usage-notes{margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--line)}.usage-notes h2{font-size:13px;margin:0 0 6px}

@@ -9,6 +9,8 @@ Object.assign(ja,{outline:'輪郭線',outerLine:'外周線',innerLine:'パーツ
 Object.assign(en,{outline:'Outline',outerLine:'Outer outline',innerLine:'Part boundaries',white:'White',black:'Black',gray:'Gray',lineWidth:'Width (px)',outlineHint:'0 px disables the line. Width scales with output size relative to 512 px.',joints:'Joints (experimental)',jointEnable:'Enable elbows & knees',jointHint:'When enabled, arms and legs are split into two segments so elbows and knees can bend.',elbowR:'Right elbow',elbowL:'Left elbow',kneeR:'Right knee',kneeL:'Left knee',resetJoints:'Reset joints'});
 Object.assign(ja,{bodyType:'体型',bodyChibi:'ミニキャラ（2.4頭身）',bodyNormal:'通常（4頭身）'});
 Object.assign(en,{bodyType:'Body type',bodyChibi:'Chibi (2.4 heads)',bodyNormal:'Normal (4 heads)'});
+Object.assign(ja,{"skinRights":"ご自身が作成したスキン、または利用許可を得ているなど、使用する権利のあるスキン画像のみご使用ください。","usageTitle":"利用上の注意","imageRights":"生成した画像は、元のスキンの利用条件に従って、プロフィール画像やサムネイルなどにご使用ください。第三者の権利を侵害する利用は禁止します。","imagePrivacy":"スキン画像および生成画像はブラウザ内で処理され、本ツールからサーバーへの送信・保存は行いません。"});
+Object.assign(en,{"skinRights":"Please use only skin images you have the right to use, such as skins you created or have permission to use.","usageTitle":"Usage notes","imageRights":"You may use generated images for profile pictures, thumbnails, and other purposes, subject to the usage terms of the original skin. Do not infringe upon the rights of others.","imagePrivacy":"Skin images and generated images are processed locally in your browser. This tool does not upload or store them on a server."});
 let lang=(navigator.language||'en').startsWith('ja')?'ja':'en';try{const saved=localStorage.getItem('stc-language');if(saved==='ja'||saved==='en')lang=saved}catch{}
 const t=k=>(lang==='ja'?ja:en)[k]||k;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));

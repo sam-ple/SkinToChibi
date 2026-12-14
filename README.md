@@ -1,11 +1,11 @@
 # SkinToChibi
 
-v0.0.9
+v0.0.10
 
 **Your Skin. Your Chibi.**  
 自分のスキンを、ミニキャラに。
 
-Minecraftスキンから2.4頭身の3Dミニキャラ画像や通常の4頭身のキャラクター画像を作る、無料・ログイン不要のブラウザツールです。
+Minecraftスキンから2.4頭身の3Dミニキャラ画像や通常の4頭身のキャラクター画像を作る、無料・ログイン不要のブラウザツールです。プロフィール画像やYouTubeのサムネイル素材などに利用できます。
 
 ## 機能
 - 64×64 / 64×32 / 128×128 / 128×64 PNGスキンの読み込み、腕モデル自動判定と手動切替
@@ -18,6 +18,24 @@ Minecraftスキンから2.4頭身の3Dミニキャラ画像や通常の4頭身�
 - 日本語 / English、レスポンシブUI
 
 スキンと出力画像はブラウザ内で処理し、サーバーへ送信しません。外部ライブラリ・API・バックエンドは不要です。
+
+## 利用上の注意 / Usage notes
+
+ご自身が作成したスキン、または利用許可を得ているなど、使用する権利のあるスキン画像のみご使用ください。
+
+生成した画像は、元のスキンの利用条件に従って、プロフィール画像やサムネイルなどにご使用ください。第三者の権利を侵害する利用は禁止します。
+
+スキン画像および生成画像はブラウザ内で処理され、本ツールからサーバーへの送信・保存は行いません。
+
+Please use only skin images you have the right to use, such as skins you created or have permission to use.
+
+You may use generated images for profile pictures, thumbnails, and other purposes, subject to the usage terms of the original skin. Do not infringe upon the rights of others.
+
+Skin images and generated images are processed locally in your browser. This tool does not upload or store them on a server.
+
+プログラムのMITライセンスは、読み込むスキンや生成画像に含まれる第三者の素材の利用許可を与えるものではありません。
+
+The software’s MIT license does not grant permission to use third-party skins or other third-party content in generated images.
 
 ## ローカル開発
 
@@ -111,3 +129,10 @@ JavaScript構文検査、合成マスクを用いた輪郭処理の単体テス�
 - 20種類のプリセットは既存の角度を共有します。体型によって見栄えは異なるため、必要に応じて調整してください。
 - `node tests/body-types.test.mjs` で体型寸法と関節変換を検査できます。
 - 検証：JavaScript構文検査、両体型の寸法・全20プリセットの変換行列・関節接続の単体テスト、従来の関節・輪郭線・プリセットテストは成功しました。ブラウザ実行は検証環境のアクセス制限により未確認です。実際の表示、操作、PNG保存は実機でご確認ください。
+
+## v0.0.10
+
+- スキン読み込み欄とフッターに日英の利用上の注意・画像処理に関する説明を追加。
+- READMEにも同じ注意事項を記載。
+- 背景は透過・単色・円形を維持。背景画像のアップロードは追加していません。
+- 描画エンジン、関節、ポーズデータ、輪郭線、PNG出力処理は変更していません。
