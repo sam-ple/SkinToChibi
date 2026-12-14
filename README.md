@@ -1,6 +1,6 @@
 # SkinToChibi
 
-v0.0.11
+v0.0.12
 
 **Your Skin. Your Chibi.**  
 自分のスキンを、ミニキャラに。
@@ -15,6 +15,8 @@ Minecraftスキンから2.4頭身の3Dミニキャラ画像や通常の4頭身�
 - 透過・単色・円形背景、カラーチャート（84色）・自由なカラーピッカー
 - 正方形／円形プレビュー（出力は常に正方形）、小 512 / 中 1024（初期値）/ 大 2048 px のPNG保存
 - 外周線とパーツ境界線を独立調整（白・黒・灰、0～10px、初期値0）
+- ドロップシャドウ（濃さ・距離・ぼかし）と足元の影（濃さ）を独立して設定、初期値OFF。足元の影はポーズに追従する2Dの簡易影。
+- 画像コピー（PNG、選択した解像度と背景・輪郭線・影を反映）。HTTPSまたはlocalhost、対応ブラウザが必要です。貼り付け先によって透過が維持されない場合があります。
 - 日本語 / English、レスポンシブUI
 
 スキンと出力画像はブラウザ内で処理し、サーバーへ送信しません。外部ライブラリ・API・バックエンドは不要です。
@@ -144,3 +146,8 @@ JavaScript構文検査、合成マスクを用いた輪郭処理の単体テス�
 - 関節は必要なプリセットだけ自動で有効化。既存の描画エンジンやUI、PNG出力は変更なし。
 - 指の関節はないため、指差し・ハートなどは腕による近似ポーズです。両体型で見栄えを実機確認し、公開版で厳選する予定です。
 - Added 40 original experimental static poses; preserved all 20 prior presets. Finger gestures are approximated by arm poses. Visual review is required on both body types.
+
+
+## v0.0.12
+
+Added independent drop and ground shadows (off by default) and PNG clipboard copy. Download and copy share one export compositor. Clipboard access requires a supported browser and secure context (HTTPS or localhost). Some destination apps may discard transparency.

@@ -23,6 +23,7 @@ SOFTWARE.
 */
 "use strict";
 import {applyOutlines,decodePartIds} from "./outline.js";
+import {footShadowGeometry,shadowEnabled,paintShadows} from "./shadow.js";
 function loadImage(src) {
   return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; });
 }
@@ -417,7 +418,7 @@ class SkinRig {
     gl.viewport(0, 0, W, H);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    if (!this.parts) { this.showComposite(false); return; }
+    if (!this.parts) { this.showComposite(false, false); return; }
 
     // カメラ：キャラの中心が (x%, 足元y% − 半身) に来るよう、視線は平行のまま投影をずらす
     const size = c.size / 100, fov = 18 * Math.PI / 180, f = 1 / Math.tan(fov / 2);
@@ -429,6 +430,10 @@ class SkinRig {
     const PV = M4.mul(P, M4.t(0, -m.height / 2, -D));
 
     const mats = partMatrices(c,p,this.offsets);
+    const ground = c.groundShadow && c.groundOpacity>0 ? footShadowGeometry(PV,["legR","legL"].map(name=>{
+      const angle=jointAngle(c,name);
+      return angle && this.parts[name+"Lower"] ? bentLimbMatrix(mats[name],name,angle,m) : mats[name];
+    }),W,H) : null;
 
     const L = this.loc;
     gl.useProgram(this.prog);
@@ -458,7 +463,7 @@ class SkinRig {
       } else entries.push([this.parts[name],mat,id]);
     });
     for (const [part,mat] of entries) drawPart(part,mat);
-    if (!(c.outerWidth>0 || c.innerWidth>0)) { this.showComposite(false); return; }
+    if (!(c.outerWidth>0 || c.innerWidth>0)) { this.showComposite(false, true, ground); return; }
     const out=this.composite, ctx=this.compositeCtx;
     if(out.width!==W||out.height!==H){out.width=W;out.height=H;}
     ctx.clearRect(0,0,W,H);
@@ -485,13 +490,27 @@ class SkinRig {
     }
     applyOutlines(im.data,W,H,ids,c);
     ctx.putImageData(im,0,0);
-    this.showComposite(true);
+    this.showComposite(true, true, ground);
   }
 
-  showComposite(on){
-    this.renderCanvas.style.display=on?"none":"block";
-    this.composite.style.display=on?"block":"none";
-    this.canvas=on?this.composite:this.renderCanvas;
+  showComposite(on, hasModel = true, ground = null){
+    const source=on?this.composite:this.renderCanvas;
+    const effects=hasModel&&shadowEnabled(this.cfg);
+    if(effects){
+      if(!this.effectsCanvas){
+        this.effectsCanvas=document.createElement("canvas");
+        this.effectsCanvas.style.cssText=this.renderCanvas.style.cssText;
+        this.host.appendChild(this.effectsCanvas);
+        this.effectsCtx=this.effectsCanvas.getContext("2d");
+      }
+      const dest=this.effectsCanvas;
+      if(dest.width!==source.width||dest.height!==source.height){dest.width=source.width;dest.height=source.height;}
+      paintShadows(this.effectsCtx,source,this.cfg,ground);
+    }
+    this.renderCanvas.style.display=on||effects?"none":"block";
+    this.composite.style.display=on&&!effects?"block":"none";
+    if(this.effectsCanvas)this.effectsCanvas.style.display=effects?"block":"none";
+    this.canvas=effects?this.effectsCanvas:source;
   }
 
   ensureIdTarget(w,h){

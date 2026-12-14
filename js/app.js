@@ -1,4 +1,5 @@
 import { SkinRig, normalizeSkin, proportions } from './renderer.js';
+import { SHADOW_DEFAULTS } from './shadow.js';
 import { parts, base, zeroOffsets, defaultJoints, presetGroups, makePreset } from './presets.js';
 const $=id=>document.getElementById(id);
 const ja={local:'ブラウザ内処理',tagline:'自分のスキンを、ミニキャラに。',heads:'頭身',preview:'プレビュー',resetView:'視点リセット',drag:'クリックで移動・ドラッグで回転・スクロールで拡大縮小',resolution:'出力サイズ',download:'PNGを保存 ↓',skin:'スキン',sample:'サンプル',choose:'PNGを選択 / ドロップ',arm:'腕のモデル',auto:'自動',classic:'ワイド',slim:'スリム',pose:'ポーズ',reset:'リセット',poseHint:'左右はキャラクターから見た方向です。',camera:'カメラ・配置',appearance:'外観',lighting:'ライティング',shaded:'陰影あり',flat:'フラット',overlay:'スキンの2層目',layer3d:'2層目を立体化',background:'背景',transparent:'透過',solid:'単色',circle:'円形',disclaimer:'Minecraft非公式のファンメイドツールです。Mojang / Microsoftとは関係ありません。',credit:'描画エンジンは',based:'を元に改変。',head:'頭',body:'胴体',armR:'右腕',armL:'左腕',legR:'右脚',legL:'左脚',pitch:'前後 X',yaw:'左右 Y',roll:'傾き Z',angle:'水平回転',viewPitch:'上下回転',zoom:'拡大率',posX:'横位置',posY:'縦位置',thick:'厚み',stand:'基本',wave:'手を振る',jump:'ジャンプ',run:'走る',sit:'座る',cheer:'バンザイ',ready:'スキンを読み込みました。',invalid:'PNGスキンを読み込めませんでした。対応サイズを確認してください。',saved:'PNGを保存しました。',exportFail:'PNG保存に失敗しました。',webgl:'WebGLが利用できません。別のブラウザをお試しください。'};
@@ -11,6 +12,8 @@ Object.assign(ja,{bodyType:'体型',bodyChibi:'ミニキャラ（2.4頭身）',b
 Object.assign(en,{bodyType:'Body type',bodyChibi:'Chibi (2.4 heads)',bodyNormal:'Normal (4 heads)'});
 Object.assign(ja,{"skinRights":"ご自身が作成したスキン、または利用許可を得ているなど、使用する権利のあるスキン画像のみご使用ください。","usageTitle":"利用上の注意","imageRights":"生成した画像は、元のスキンの利用条件に従って、プロフィール画像やサムネイルなどにご使用ください。第三者の権利を侵害する利用は禁止します。","imagePrivacy":"スキン画像および生成画像はブラウザ内で処理され、本ツールからサーバーへの送信・保存は行いません。"});
 Object.assign(en,{"skinRights":"Please use only skin images you have the right to use, such as skins you created or have permission to use.","usageTitle":"Usage notes","imageRights":"You may use generated images for profile pictures, thumbnails, and other purposes, subject to the usage terms of the original skin. Do not infringe upon the rights of others.","imagePrivacy":"Skin images and generated images are processed locally in your browser. This tool does not upload or store them on a server."});
+Object.assign(ja,{shadow:'影',dropShadow:'ドロップシャドウ',groundShadow:'足元の影',dropOpacity:'濃さ (%)',dropDistance:'距離 (px)',dropBlur:'ぼかし (px)',groundOpacity:'濃さ (%)',shadowHint:'影はプレビューとPNG・コピーに反映されます。距離とぼかしは512px基準です。',copyImage:'画像をコピー',copied:'画像をクリップボードにコピーしました。',copyFail:'画像をコピーできませんでした。PNG保存をご利用ください。',copyUnavailable:'このブラウザや接続環境では画像コピーが利用できません。PNG保存をご利用ください。'});
+Object.assign(en,{shadow:'Shadows',dropShadow:'Drop shadow',groundShadow:'Ground shadow',dropOpacity:'Opacity (%)',dropDistance:'Distance (px)',dropBlur:'Blur (px)',groundOpacity:'Opacity (%)',shadowHint:'Shadows appear in the preview and exported/copied images. Distance and blur are relative to 512 px.',copyImage:'Copy image',copied:'Image copied to clipboard.',copyFail:'Could not copy the image. Please use Save PNG.',copyUnavailable:'Image copying is unavailable in this browser or connection. Please use Save PNG.'});
 let lang=(navigator.language||'en').startsWith('ja')?'ja':'en';try{const saved=localStorage.getItem('stc-language');if(saved==='ja'||saved==='en')lang=saved}catch{}
 const t=k=>(lang==='ja'?ja:en)[k]||k;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -18,7 +21,7 @@ let offsets=zeroOffsets();
 let joints=defaultJoints();
 let pose=base(), selected='head', skin=null, slim=false, loading=false, ticket=0;
 const camera={yaw:25,camPitch:10,size:65,x:50,y:82.5};
-let cfg={...camera,bodyType:'chibi',arm:'classic',overlay:true,layer3d:true,thick:3,shade:'shaded',outerWidth:0,innerWidth:0,outerColor:'#ffffff',innerColor:'#808080',joints:false,elbowR:0,elbowL:0,kneeR:0,kneeL:0};
+let cfg={...camera,...SHADOW_DEFAULTS,bodyType:'chibi',arm:'classic',overlay:true,layer3d:true,thick:3,shade:'shaded',outerWidth:0,innerWidth:0,outerColor:'#ffffff',innerColor:'#808080',joints:false,elbowR:0,elbowL:0,kneeR:0,kneeL:0};
 const rig=new SkinRig($('stage'));
 function applyJointCfg(){Object.assign(cfg,{joints:joints.enabled,elbowR:joints.elbowR,elbowL:joints.elbowL,kneeR:joints.kneeR,kneeL:joints.kneeL});}
 function status(key){$('status').textContent=key?t(key):'';}
@@ -68,6 +71,20 @@ function renderOutline(){
     section.append(colors);range(section,t('lineWidth'),0,10,cfg[kind+'Width'],1,v=>{cfg[kind+'Width']=v;update()});host.append(section);
   }
 }
+function renderShadows(){
+  const host=$('shadowControls');host.replaceChildren();
+  for(const [key,sliders] of [['dropShadow',[['dropOpacity',0,100],['dropDistance',0,20],['dropBlur',0,20]]],['groundShadow',[['groundOpacity',0,100]]]]){
+    const section=document.createElement('div');section.className='shadow-section';
+    const label=document.createElement('label');label.className='line';
+    const text=document.createElement('span');text.textContent=t(key);
+    const check=document.createElement('input');check.type='checkbox';check.id=key;check.checked=cfg[key];
+    check.addEventListener('change',()=>{cfg[key]=check.checked;renderShadows();update()});
+    label.append(text,check);section.append(label);
+    if(cfg[key])for(const [name,min,max] of sliders)range(section,t(name),min,max,cfg[name],1,v=>{cfg[name]=v;update()});
+    host.append(section);
+  }
+}
+$('resetShadow').addEventListener('click',()=>{Object.assign(cfg,SHADOW_DEFAULTS);renderShadows();update()});
 $('resetOutline').addEventListener('click',()=>{Object.assign(cfg,{outerWidth:0,innerWidth:0,outerColor:'#ffffff',innerColor:'#808080'});renderOutline();update()});
 function renderPresets(){
   const el=$('presets');el.replaceChildren();
@@ -82,9 +99,9 @@ function renderPresets(){
     section.append(row);el.append(section);
   }
 }
-function translate(){document.documentElement.lang=lang;$('language').value=lang;document.querySelectorAll('[data-i]').forEach(el=>el.textContent=t(el.dataset.i));renderPose();renderCamera();renderPresets();renderThickness();renderOutline();syncBodyType();previewShape();status(rig.failed?'webgl':'');}
+function translate(){document.documentElement.lang=lang;$('language').value=lang;document.querySelectorAll('[data-i]').forEach(el=>el.textContent=t(el.dataset.i));renderPose();renderCamera();renderPresets();renderThickness();renderOutline();renderShadows();syncBodyType();previewShape();status(rig.failed?'webgl':'');}
 $('language').addEventListener('change',()=>{lang=$('language').value;try{localStorage.setItem('stc-language',lang)}catch{}translate()});
-async function load(src){const id=++ticket;loading=true;$('download').disabled=true;try{const normalized=await normalizeSkin(src);if(id!==ticket)return;skin=normalized.dataUrl;slim=normalized.slim;cfg.arm=$('arm').value==='auto'?(slim?'slim':'classic'):$('arm').value;await update();if(id===ticket)status('ready');}catch(e){if(id===ticket)status('invalid');}finally{if(id===ticket){loading=false;$('download').disabled=!skin||rig.failed;}}}
+async function load(src){const id=++ticket;loading=true;syncExportButtons();try{const normalized=await normalizeSkin(src);if(id!==ticket)return;skin=normalized.dataUrl;slim=normalized.slim;cfg.arm=$('arm').value==='auto'?(slim?'slim':'classic'):$('arm').value;await update();if(id===ticket)status('ready');}catch(e){if(id===ticket)status('invalid');}finally{if(id===ticket){loading=false;syncExportButtons();}}}
 async function file(f){if(!f)return;try{const sig=new Uint8Array(await f.slice(0,8).arrayBuffer());if(f.size>5*1024*1024||sig.length!==8||![137,80,78,71,13,10,26,10].every((v,i)=>sig[i]===v)){status('invalid');return}const url=URL.createObjectURL(f);try{await load(url)}finally{URL.revokeObjectURL(url)}}catch{status('invalid')}}
 $('skinFile').addEventListener('change',e=>{file(e.target.files[0]);e.target.value=''});const drop=$('drop');for(const ev of ['dragenter','dragover'])drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')});drop.addEventListener('dragleave',()=>drop.classList.remove('over'));drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');file(e.dataTransfer.files[0])});
 $('demo').addEventListener('click',()=>load('./assets/demo-skin.png'));$('arm').addEventListener('change',()=>{cfg.arm=$('arm').value==='auto'?(slim?'slim':'classic'):$('arm').value;update()});
@@ -119,5 +136,36 @@ stage.addEventListener('pointermove',movePointer);
 stage.addEventListener('pointerup',e=>{if(!drag||drag.id!==e.pointerId)return;movePointer(e);if(!drag.moved){const r=stage.getBoundingClientRect();if(r.width&&r.height&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){moveCenter((e.clientX-r.left)/r.width*100,(e.clientY-r.top)/r.height*100);}}drag=null;if(stage.hasPointerCapture(e.pointerId))stage.releasePointerCapture(e.pointerId);});
 for(const ev of ['pointercancel','lostpointercapture'])stage.addEventListener(ev,e=>{if(drag?.id===e.pointerId)drag=null});
 stage.addEventListener('wheel',e=>{e.preventDefault();cfg.size=clamp(cfg.size-Math.sign(e.deltaY)*3,15,140);renderCamera();update()},{passive:false});
-$('download').addEventListener('click',async()=>{if(!skin||loading||rig.failed)return;const n=Number($('resolution').value);$('download').disabled=true;try{rig.draw(n);const out=document.createElement('canvas');out.width=out.height=n;const ctx=out.getContext('2d');const mode=$('background').value;ctx.fillStyle=$('bgColor').value;if(mode==='solid')ctx.fillRect(0,0,n,n);if(mode==='circle'){ctx.beginPath();ctx.arc(n/2,n/2,n/2,0,Math.PI*2);ctx.fill()}ctx.drawImage(rig.canvas,0,0);rig.draw();const blob=await new Promise(resolve=>out.toBlob(resolve,'image/png'));if(!blob)throw Error('PNG export');const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`SkinToChibi-${n}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);status('saved')}catch(e){rig.draw();status('exportFail')}finally{$('download').disabled=false}});
-translate();bg();if(!rig.failed)load('./assets/demo-skin.png');else $('download').disabled=true;
+let exporting=false;
+function syncExportButtons(){const disabled=loading||exporting||!skin||rig.failed;for(const id of ['download','copyImage'])$(id).disabled=disabled;}
+// Single composition path: clipboard and download use exactly the same PNG.
+function makeExportCanvas(n){
+  try{
+    rig.draw(n);
+    const out=document.createElement('canvas');out.width=out.height=n;
+    const ctx=out.getContext('2d');const mode=$('background').value;ctx.fillStyle=$('bgColor').value;
+    if(mode==='solid')ctx.fillRect(0,0,n,n);
+    if(mode==='circle'){ctx.beginPath();ctx.arc(n/2,n/2,n/2,0,Math.PI*2);ctx.fill()}
+    ctx.drawImage(rig.canvas,0,0);return out;
+  }finally{rig.draw()}
+}
+function makePNG(n){return new Promise((resolve,reject)=>{makeExportCanvas(n).toBlob(blob=>blob?resolve(blob):reject(new Error('PNG export')),'image/png')});}
+function canExport(){return Boolean(skin&&!loading&&!exporting&&!rig.failed)}
+$('download').addEventListener('click',async()=>{
+  if(!canExport())return;const n=Number($('resolution').value);exporting=true;syncExportButtons();
+  try{const blob=await makePNG(n);const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`SkinToChibi-${n}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);status('saved')}
+  catch(e){status('exportFail')}finally{exporting=false;syncExportButtons()}
+});
+$('copyImage').addEventListener('click',async()=>{
+  if(!canExport())return;
+  if(!window.isSecureContext||typeof ClipboardItem==='undefined'||!navigator.clipboard?.write){status('copyUnavailable');return;}
+  exporting=true;syncExportButtons();
+  try{
+    // Start clipboard.write in the click event, before awaiting PNG encoding.
+    // Promise-backed ClipboardItem also preserves Safari's user-gesture requirement.
+    const n=Number($('resolution').value);
+    const png=Promise.resolve().then(()=>makePNG(n));png.catch(()=>{});
+    await navigator.clipboard.write([new ClipboardItem({'image/png':png})]);status('copied');
+  }catch(e){status('copyFail')}finally{exporting=false;syncExportButtons()}
+});
+translate();bg();syncExportButtons();if(!rig.failed)load('./assets/demo-skin.png');
