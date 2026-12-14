@@ -1,6 +1,6 @@
 # SkinToChibi
 
-v0.0.17
+v0.0.18
 
 **Your Skin. Your Chibi.**  
 自分のスキンを、ミニキャラに。
@@ -11,6 +11,7 @@ Minecraftスキンから2.4頭身の3Dミニキャラ画像や通常の4頭身�
 - 64×64 / 64×32 / 128×128 / 128×64 PNGスキンの読み込み、腕モデル自動判定と手動切替
 - 2.4頭身（初期値）・通常4頭身の切替、頭・胴体・左右の腕と脚をそれぞれ3軸で回転・位置調整（詳細設定）
 - 60種類のポーズプリセット（実験版）、オプションの肘・膝の関節（0～135°）、ポーズの左右反転、6種類の視点プリセット、視点・ズーム・配置調整（クリックでモデル中心を移動、ドラッグで回転、スクロールで拡大縮小、位置リセット）
+- ポーズのJSON保存・読み込み（任意の名前、6パーツの回転・位置、肘・膝の設定のみ）。スキン・体型・カメラ・外観は含まない。
 - 立体的なスキン外層、厚み、陰影の切替
 - 透過・単色・円形背景、カラーチャート（84色）・自由なカラーピッカー
 - 正方形／円形プレビュー（通常のPNG保存は正方形）、小 512 / 中 1024（初期値）/ 大 2048 px のPNG保存
@@ -22,6 +23,16 @@ Minecraftスキンから2.4頭身の3Dミニキャラ画像や通常の4頭身�
 スキンと出力画像はブラウザ内で処理し、サーバーへ送信しません。外部ライブラリ・API・バックエンドは不要です。
 
 自由なポーズ編集ではパーツの重なりや分離が可能です。関節を大きく曲げると角張りや交差が発生する場合があります。プリセットは実験段階です。
+
+## ポーズの保存・共有 / Pose exchange
+
+「ポーズを保存」で現在のポーズをJSONファイルに保存し、「ポーズを読み込む」で現在のスキン・体型・外観を維持したまま適用できます。名前は任意です。体型や腕モデルが異なると見た目も変わることがあります。読み込みは現在のポーズを置き換えますが、プリセット一覧には追加しません。JSONはブラウザ内で処理し、サーバーへ送信しません。対応形式は SkinToChibi pose v1、最大16 KiBです。
+
+Save and load your current pose as JSON (optional name, rotations, offsets and joint settings). The current skin, proportions, arm model, camera and appearance are not changed. Loading replaces the current pose without adding a preset. Files are processed locally. Supported format: SkinToChibi pose v1, up to 16 KiB.
+
+作成したポーズは、[X (@96ru)](https://x.com/96ru) などで運営者に共有できます。公開プリセットへの採用は任意・個別確認となります。採用を希望する場合は、収録・改変・MITライセンスでの再配布を許可できる自作のポーズをご提供ください。クレジット掲載の希望もお知らせください。採用は保証されません。JSONの内容をテキストとして共有することもできます。
+
+To suggest a community preset, contact the maintainer via [X (@96ru)](https://x.com/96ru). Submit only poses you created and can permit to be included, adapted and redistributed under the MIT License; let us know if you want attribution. Inclusion is subject to review and is not guaranteed. You can share the JSON as text. There is no automatic submission or upload.
 
 ## 利用上の注意 / Usage notes
 
