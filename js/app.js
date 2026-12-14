@@ -1,4 +1,4 @@
-import { SkinRig, normalizeSkin } from './renderer.js';
+import { SkinRig, normalizeSkin, proportions } from './renderer.js';
 import { parts, base, zeroOffsets, defaultJoints, presetGroups, makePreset } from './presets.js';
 const $=id=>document.getElementById(id);
 const ja={local:'ブラウザ内処理',tagline:'自分のスキンを、ミニキャラに。',heads:'頭身',preview:'プレビュー',resetView:'視点リセット',drag:'クリックで移動・ドラッグで回転・スクロールで拡大縮小',resolution:'出力サイズ',download:'PNGを保存 ↓',skin:'スキン',sample:'サンプル',choose:'PNGを選択 / ドロップ',arm:'腕のモデル',auto:'自動',classic:'ワイド',slim:'スリム',pose:'ポーズ',reset:'リセット',poseHint:'左右はキャラクターから見た方向です。',camera:'カメラ・配置',appearance:'外観',lighting:'ライティング',shaded:'陰影あり',flat:'フラット',overlay:'スキンの2層目',layer3d:'2層目を立体化',background:'背景',transparent:'透過',solid:'単色',circle:'円形',disclaimer:'Minecraft非公式のファンメイドツールです。Mojang / Microsoftとは関係ありません。',credit:'描画エンジンは',based:'を元に改変。',head:'頭',body:'胴体',armR:'右腕',armL:'左腕',legR:'右脚',legL:'左脚',pitch:'前後 X',yaw:'左右 Y',roll:'傾き Z',angle:'水平回転',viewPitch:'上下回転',zoom:'拡大率',posX:'横位置',posY:'縦位置',thick:'厚み',stand:'基本',wave:'手を振る',jump:'ジャンプ',run:'走る',sit:'座る',cheer:'バンザイ',ready:'スキンを読み込みました。',invalid:'PNGスキンを読み込めませんでした。対応サイズを確認してください。',saved:'PNGを保存しました。',exportFail:'PNG保存に失敗しました。',webgl:'WebGLが利用できません。別のブラウザをお試しください。'};
@@ -7,6 +7,8 @@ Object.assign(ja,{small:'小（512 × 512）',medium:'中（1024 × 1024）',lar
 Object.assign(en,{small:'Small (512 × 512)',medium:'Medium (1024 × 1024)',large:'Large (2048 × 2048)',square:'Square',rotation:'Rotation',translation:'Position adjustment',moveX:'Move X',moveY:'Move Y',moveZ:'Move Z',resetPart:'Reset this part',colorChart:'Color chart',customColor:'Custom color',resetPosition:'Reset position',moveHint:'Adjust each part’s position freely. Overlap and separation are allowed.',previewOnly:'Circular preview only. Exports remain square.'});
 Object.assign(ja,{outline:'輪郭線',outerLine:'外周線',innerLine:'パーツ境界線',white:'白',black:'黒',gray:'灰',lineWidth:'太さ (px)',outlineHint:'0pxで線なし。太さは512px出力を基準に自動調整されます。',joints:'関節（実験）',jointEnable:'肘・膝を有効化',jointHint:'ONにすると腕と脚を2分割して、肘と膝を曲げられます。OFFなら従来どおりです。',elbowR:'右肘',elbowL:'左肘',kneeR:'右膝',kneeL:'左膝',resetJoints:'関節をリセット'});
 Object.assign(en,{outline:'Outline',outerLine:'Outer outline',innerLine:'Part boundaries',white:'White',black:'Black',gray:'Gray',lineWidth:'Width (px)',outlineHint:'0 px disables the line. Width scales with output size relative to 512 px.',joints:'Joints (experimental)',jointEnable:'Enable elbows & knees',jointHint:'When enabled, arms and legs are split into two segments so elbows and knees can bend.',elbowR:'Right elbow',elbowL:'Left elbow',kneeR:'Right knee',kneeL:'Left knee',resetJoints:'Reset joints'});
+Object.assign(ja,{bodyType:'体型',bodyChibi:'ミニキャラ（2.4頭身）',bodyNormal:'通常（4頭身）'});
+Object.assign(en,{bodyType:'Body type',bodyChibi:'Chibi (2.4 heads)',bodyNormal:'Normal (4 heads)'});
 let lang=(navigator.language||'en').startsWith('ja')?'ja':'en';try{const saved=localStorage.getItem('stc-language');if(saved==='ja'||saved==='en')lang=saved}catch{}
 const t=k=>(lang==='ja'?ja:en)[k]||k;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -14,7 +16,7 @@ let offsets=zeroOffsets();
 let joints=defaultJoints();
 let pose=base(), selected='head', skin=null, slim=false, loading=false, ticket=0;
 const camera={yaw:25,camPitch:10,size:65,x:50,y:82.5};
-let cfg={...camera,arm:'classic',overlay:true,layer3d:true,thick:3,shade:'shaded',outerWidth:0,innerWidth:0,outerColor:'#ffffff',innerColor:'#808080',joints:false,elbowR:0,elbowL:0,kneeR:0,kneeL:0};
+let cfg={...camera,bodyType:'chibi',arm:'classic',overlay:true,layer3d:true,thick:3,shade:'shaded',outerWidth:0,innerWidth:0,outerColor:'#ffffff',innerColor:'#808080',joints:false,elbowR:0,elbowL:0,kneeR:0,kneeL:0};
 const rig=new SkinRig($('stage'));
 function applyJointCfg(){Object.assign(cfg,{joints:joints.enabled,elbowR:joints.elbowR,elbowL:joints.elbowL,kneeR:joints.kneeR,kneeL:joints.kneeL});}
 function status(key){$('status').textContent=key?t(key):'';}
@@ -78,12 +80,21 @@ function renderPresets(){
     section.append(row);el.append(section);
   }
 }
-function translate(){document.documentElement.lang=lang;$('language').value=lang;document.querySelectorAll('[data-i]').forEach(el=>el.textContent=t(el.dataset.i));renderPose();renderCamera();renderPresets();renderThickness();renderOutline();previewShape();status(rig.failed?'webgl':'');}
+function translate(){document.documentElement.lang=lang;$('language').value=lang;document.querySelectorAll('[data-i]').forEach(el=>el.textContent=t(el.dataset.i));renderPose();renderCamera();renderPresets();renderThickness();renderOutline();syncBodyType();previewShape();status(rig.failed?'webgl':'');}
 $('language').addEventListener('change',()=>{lang=$('language').value;try{localStorage.setItem('stc-language',lang)}catch{}translate()});
 async function load(src){const id=++ticket;loading=true;$('download').disabled=true;try{const normalized=await normalizeSkin(src);if(id!==ticket)return;skin=normalized.dataUrl;slim=normalized.slim;cfg.arm=$('arm').value==='auto'?(slim?'slim':'classic'):$('arm').value;await update();if(id===ticket)status('ready');}catch(e){if(id===ticket)status('invalid');}finally{if(id===ticket){loading=false;$('download').disabled=!skin||rig.failed;}}}
 async function file(f){if(!f)return;try{const sig=new Uint8Array(await f.slice(0,8).arrayBuffer());if(f.size>5*1024*1024||sig.length!==8||![137,80,78,71,13,10,26,10].every((v,i)=>sig[i]===v)){status('invalid');return}const url=URL.createObjectURL(f);try{await load(url)}finally{URL.revokeObjectURL(url)}}catch{status('invalid')}}
 $('skinFile').addEventListener('change',e=>{file(e.target.files[0]);e.target.value=''});const drop=$('drop');for(const ev of ['dragenter','dragover'])drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')});drop.addEventListener('dragleave',()=>drop.classList.remove('over'));drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');file(e.dataTransfer.files[0])});
 $('demo').addEventListener('click',()=>load('./assets/demo-skin.png'));$('arm').addEventListener('change',()=>{cfg.arm=$('arm').value==='auto'?(slim?'slim':'classic'):$('arm').value;update()});
+function syncBodyType(){
+  $('bodyType').value=cfg.bodyType;
+  const m=proportions(cfg);
+  $('ratioNumber').textContent=String(m.height/m.head);
+}
+$('bodyType').addEventListener('change',()=>{
+  cfg.bodyType=$('bodyType').value==='normal'?'normal':'chibi';
+  syncBodyType();update();
+});
 $('shade').addEventListener('change',()=>{cfg.shade=$('shade').value;update()});for(const key of ['overlay','layer3d'])$(key).addEventListener('change',()=>{cfg[key]=$(key).checked;$('layer3d').disabled=!cfg.overlay;renderThickness();update()});
 $('resetPose').addEventListener('click',()=>{pose=base();offsets=zeroOffsets();joints=defaultJoints();renderPose();update()});$('resetCamera').addEventListener('click',()=>{Object.assign(cfg,camera);renderCamera();update()});
 function hslHex(h,s,l){s/=100;l/=100;const a=s*Math.min(l,1-l);const ch=n=>{const k=(n+h/30)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')};return `#${ch(0)}${ch(8)}${ch(4)}`;}

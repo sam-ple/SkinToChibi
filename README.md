@@ -1,16 +1,16 @@
 # SkinToChibi
 
-v0.0.8
+v0.0.9
 
 **Your Skin. Your Chibi.**  
 自分のスキンを、ミニキャラに。
 
-Minecraftスキンから2.4頭身の3Dミニキャラ画像を作る、無料・ログイン不要のブラウザツールです。
+Minecraftスキンから2.4頭身の3Dミニキャラ画像や通常の4頭身のキャラクター画像を作る、無料・ログイン不要のブラウザツールです。
 
 ## 機能
 - 64×64 / 64×32 / 128×128 / 128×64 PNGスキンの読み込み、腕モデル自動判定と手動切替
-- 2.4頭身固定、頭・胴体・左右の腕と脚をそれぞれ3軸で回転・位置調整（詳細設定）
-- 6種類のポーズプリセット、視点・ズーム・配置調整（クリックでモデル中心を移動、ドラッグで回転、スクロールで拡大縮小、位置リセット）
+- 2.4頭身（初期値）・通常4頭身の切替、頭・胴体・左右の腕と脚をそれぞれ3軸で回転・位置調整（詳細設定）
+- 20種類のポーズプリセット、視点・ズーム・配置調整（クリックでモデル中心を移動、ドラッグで回転、スクロールで拡大縮小、位置リセット）
 - 立体的なスキン外層、厚み、陰影の切替
 - 透過・単色・円形背景、カラーチャート（84色）・自由なカラーピッカー
 - 正方形／円形プレビュー（出力は常に正方形）、小 512 / 中 1024（初期値）/ 大 2048 px のPNG保存
@@ -102,3 +102,12 @@ JavaScript構文検査、合成マスクを用いた輪郭処理の単体テス�
 - Run `node tests/presets.test.mjs` (Node.js 22+) to validate preset ranges, reset behavior and the original presets.
 
 - Verification: JavaScript syntax and preset, joint geometry, and outline unit tests passed. Browser navigation to the local test server was blocked in the test environment, so rendered appearance, UI interactions and PNG export remain to be checked on a real device.
+
+## v0.0.9
+
+- スキン設定に体型切替（2.4頭身／通常4頭身）を追加。初期値は2.4頭身。
+- 体型切替時もポーズ・関節角度・パーツ位置・カメラ・背景・輪郭線を保持します。
+- 両体型で同じスキンメッシュとUVを使用し、モデル寸法・関節位置・カメラ距離を体型に応じて計算します。
+- 20種類のプリセットは既存の角度を共有します。体型によって見栄えは異なるため、必要に応じて調整してください。
+- `node tests/body-types.test.mjs` で体型寸法と関節変換を検査できます。
+- 検証：JavaScript構文検査、両体型の寸法・全20プリセットの変換行列・関節接続の単体テスト、従来の関節・輪郭線・プリセットテストは成功しました。ブラウザ実行は検証環境のアクセス制限により未確認です。実際の表示、操作、PNG保存は実機でご確認ください。
