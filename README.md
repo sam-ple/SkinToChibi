@@ -1,6 +1,6 @@
 # SkinToChibi
 
-v0.0.5
+v0.0.8
 
 **Your Skin. Your Chibi.**  
 自分のスキンを、ミニキャラに。
@@ -90,3 +90,15 @@ JavaScript構文検査、合成マスクを用いた輪郭処理の単体テス�
 - Fixed disconnected elbow/knee segments by clipping the original limb geometry at its midpoint, preserving its texture coordinates and dimensions.
 - Unbent limbs use the original mesh even with joints enabled. Bent limbs retain the selected outer-layer rendering mode. Knees bend backward, elbows forward.
 - Joint surfaces use neighboring skin colors; extreme bends can still show block-like creases or intersections.
+
+
+## v0.0.8
+
+- 20 original static pose presets (6 unchanged basic presets and 14 new poses using elbow/knee angles), grouped by purpose.
+- Presets automatically enable joints when needed and reset prior joint angles and part offsets. The six original presets still disable joints. All pose values remain editable.
+- Camera, background, outlines, export and renderer are unchanged from v0.0.7.
+- Pose definitions live in `js/presets.js`. No official emote animation data is used.
+- New pose angles are experimental and may need visual adjustment, particularly near the head or at large knee angles.
+- Run `node tests/presets.test.mjs` (Node.js 22+) to validate preset ranges, reset behavior and the original presets.
+
+- Verification: JavaScript syntax and preset, joint geometry, and outline unit tests passed. Browser navigation to the local test server was blocked in the test environment, so rendered appearance, UI interactions and PNG export remain to be checked on a real device.

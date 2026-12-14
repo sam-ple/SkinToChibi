@@ -1,4 +1,5 @@
 import { SkinRig, normalizeSkin } from './renderer.js';
+import { parts, base, zeroOffsets, defaultJoints, presetGroups, makePreset } from './presets.js';
 const $=id=>document.getElementById(id);
 const ja={local:'ブラウザ内処理',tagline:'自分のスキンを、ミニキャラに。',heads:'頭身',preview:'プレビュー',resetView:'視点リセット',drag:'クリックで移動・ドラッグで回転・スクロールで拡大縮小',resolution:'出力サイズ',download:'PNGを保存 ↓',skin:'スキン',sample:'サンプル',choose:'PNGを選択 / ドロップ',arm:'腕のモデル',auto:'自動',classic:'ワイド',slim:'スリム',pose:'ポーズ',reset:'リセット',poseHint:'左右はキャラクターから見た方向です。',camera:'カメラ・配置',appearance:'外観',lighting:'ライティング',shaded:'陰影あり',flat:'フラット',overlay:'スキンの2層目',layer3d:'2層目を立体化',background:'背景',transparent:'透過',solid:'単色',circle:'円形',disclaimer:'Minecraft非公式のファンメイドツールです。Mojang / Microsoftとは関係ありません。',credit:'描画エンジンは',based:'を元に改変。',head:'頭',body:'胴体',armR:'右腕',armL:'左腕',legR:'右脚',legL:'左脚',pitch:'前後 X',yaw:'左右 Y',roll:'傾き Z',angle:'水平回転',viewPitch:'上下回転',zoom:'拡大率',posX:'横位置',posY:'縦位置',thick:'厚み',stand:'基本',wave:'手を振る',jump:'ジャンプ',run:'走る',sit:'座る',cheer:'バンザイ',ready:'スキンを読み込みました。',invalid:'PNGスキンを読み込めませんでした。対応サイズを確認してください。',saved:'PNGを保存しました。',exportFail:'PNG保存に失敗しました。',webgl:'WebGLが利用できません。別のブラウザをお試しください。'};
 const en={local:'Local processing',tagline:'Turn your Minecraft skin into a mini character.',heads:'heads tall',preview:'Preview',resetView:'Reset view',drag:'Click to move · Drag to rotate · Scroll to zoom',resolution:'Export size',download:'Save PNG ↓',skin:'Skin',sample:'Sample',choose:'Select or drop a PNG',arm:'Arm model',auto:'Auto',classic:'Classic',slim:'Slim',pose:'Pose',reset:'Reset',poseHint:'Left and right refer to the character’s perspective.',camera:'Camera & framing',appearance:'Appearance',lighting:'Lighting',shaded:'Shaded',flat:'Flat',overlay:'Skin outer layer',layer3d:'3D outer layer',background:'Background',transparent:'Transparent',solid:'Solid',circle:'Circle',disclaimer:'Unofficial fan-made tool for Minecraft. Not affiliated with Mojang or Microsoft.',credit:'Rendering engine adapted from',based:'',head:'Head',body:'Body',armR:'Right arm',armL:'Left arm',legR:'Right leg',legL:'Left leg',pitch:'Pitch X',yaw:'Yaw Y',roll:'Roll Z',angle:'Rotation',viewPitch:'Elevation',zoom:'Zoom',posX:'Position X',posY:'Position Y',thick:'Thickness',stand:'Stand',wave:'Wave',jump:'Jump',run:'Run',sit:'Sit',cheer:'Cheer',ready:'Skin loaded.',invalid:'Could not load the PNG skin. Check supported dimensions.',saved:'PNG saved.',exportFail:'Could not save PNG.',webgl:'WebGL is unavailable. Try another browser.'};
@@ -9,17 +10,12 @@ Object.assign(en,{outline:'Outline',outerLine:'Outer outline',innerLine:'Part bo
 let lang=(navigator.language||'en').startsWith('ja')?'ja':'en';try{const saved=localStorage.getItem('stc-language');if(saved==='ja'||saved==='en')lang=saved}catch{}
 const t=k=>(lang==='ja'?ja:en)[k]||k;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
-const parts=['head','body','armR','armL','legR','legL'];
-const base=()=>({head:[0,0,0],body:[0,0,0],armR:[0,0,-8],armL:[0,0,8],legR:[0,0,0],legL:[0,0,0]});
-const zeroOffsets=()=>Object.fromEntries(parts.map(p=>[p,[0,0,0]]));
-const defaultJoints=()=>({enabled:false,elbowR:0,elbowL:0,kneeR:0,kneeL:0});
 let offsets=zeroOffsets();
 let joints=defaultJoints();
 let pose=base(), selected='head', skin=null, slim=false, loading=false, ticket=0;
 const camera={yaw:25,camPitch:10,size:65,x:50,y:82.5};
 let cfg={...camera,arm:'classic',overlay:true,layer3d:true,thick:3,shade:'shaded',outerWidth:0,innerWidth:0,outerColor:'#ffffff',innerColor:'#808080',joints:false,elbowR:0,elbowL:0,kneeR:0,kneeL:0};
 const rig=new SkinRig($('stage'));
-const presets={stand:{},wave:{armR:[130,0,-20],head:[0,-10,-8]},jump:{armR:[120,0,-20],armL:[120,0,20],legR:[30,0,-15],legL:[-25,0,15]},run:{body:[-12,0,0],armR:[45,0,-8],armL:[-45,0,8],legR:[-45,0,0],legL:[45,0,0]},sit:{legR:[90,0,-5],legL:[90,0,5],armR:[20,0,-8],armL:[20,0,8]},cheer:{armR:[165,0,-12],armL:[165,0,12]}};
 function applyJointCfg(){Object.assign(cfg,{joints:joints.enabled,elbowR:joints.elbowR,elbowL:joints.elbowL,kneeR:joints.kneeR,kneeL:joints.kneeL});}
 function status(key){$('status').textContent=key?t(key):'';}
 function update(){applyJointCfg();rig.pose(pose,offsets,false);return rig.set(cfg,skin);}
@@ -69,7 +65,19 @@ function renderOutline(){
   }
 }
 $('resetOutline').addEventListener('click',()=>{Object.assign(cfg,{outerWidth:0,innerWidth:0,outerColor:'#ffffff',innerColor:'#808080'});renderOutline();update()});
-function renderPresets(){const el=$('presets');el.replaceChildren();Object.entries(presets).forEach(([name,values])=>el.append(btn(t(name),()=>{pose={...base(),...structuredClone(values)};offsets=zeroOffsets();joints=defaultJoints();renderPose();update()})));}
+function renderPresets(){
+  const el=$('presets');el.replaceChildren();
+  for(const group of presetGroups){
+    const section=document.createElement('div');section.className='preset-group';
+    const title=document.createElement('div');title.className='control-title';title.textContent=group[lang];section.append(title);
+    const row=document.createElement('div');row.className='preset-buttons';
+    for(const spec of group.poses){
+      const b=btn(spec[lang],()=>{({pose,offsets,joints}=makePreset(spec.id));renderPose();update()});
+      b.dataset.preset=spec.id;row.append(b);
+    }
+    section.append(row);el.append(section);
+  }
+}
 function translate(){document.documentElement.lang=lang;$('language').value=lang;document.querySelectorAll('[data-i]').forEach(el=>el.textContent=t(el.dataset.i));renderPose();renderCamera();renderPresets();renderThickness();renderOutline();previewShape();status(rig.failed?'webgl':'');}
 $('language').addEventListener('change',()=>{lang=$('language').value;try{localStorage.setItem('stc-language',lang)}catch{}translate()});
 async function load(src){const id=++ticket;loading=true;$('download').disabled=true;try{const normalized=await normalizeSkin(src);if(id!==ticket)return;skin=normalized.dataUrl;slim=normalized.slim;cfg.arm=$('arm').value==='auto'?(slim?'slim':'classic'):$('arm').value;await update();if(id===ticket)status('ready');}catch(e){if(id===ticket)status('invalid');}finally{if(id===ticket){loading=false;$('download').disabled=!skin||rig.failed;}}}
