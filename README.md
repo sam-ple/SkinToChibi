@@ -161,3 +161,10 @@ Added independent drop and ground shadows (off by default) and PNG clipboard cop
 - プレビュー・PNG・画像コピーに同じ影の合成処理を使用。既存の60ポーズと3D描画は変更なし。
 - Drop shadow presets (None, Soft, Crisp), four diagonal directions and manual adjustment; ground shadow is unchanged.
 - 検証：JavaScript構文と全5本の単体テスト（影の4方向・3解像度を含む）は成功。ChromiumのローカルHTTPアクセスが制限されたため、ブラウザの実描画・操作・コピーは未確認です。
+
+
+## v0.0.14
+
+- 選択肢を常時表示するボタン式UIに変更：言語、腕モデル、体型、プレビュー形状、ライティング、背景、出力サイズ、影の向き。選択中の項目を強調表示します。
+- ドロップシャドウのプリセットを「なし」「やわらかい」に整理。濃さ・距離・ぼかしの手動調整、カスタム表示、4方向、足元の影は維持。
+- Replaced dropdowns with visible choice buttons and simplified drop shadow presets to None and Soft. Manual shadow adjustments and all 60 poses remain available.

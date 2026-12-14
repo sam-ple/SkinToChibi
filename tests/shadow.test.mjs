@@ -22,7 +22,9 @@ console.log('PASS shadow switches, projected feet for 120 poses/body combination
 
 assert.equal(activeShadowPreset(SHADOW_DEFAULTS),'none');
 assert.equal(activeShadowPreset({...SHADOW_DEFAULTS,dropShadow:true}),'custom');
-for(const id of ['soft','crisp']){
+assert.deepEqual(Object.keys(SHADOW_PRESETS),['none','soft']);
+assert.equal(activeShadowPreset({...SHADOW_DEFAULTS,dropShadow:true,dropOpacity:65,dropDistance:8,dropBlur:2}),'custom');
+for(const id of ['soft']){
   const c={...SHADOW_DEFAULTS,groundShadow:true,groundOpacity:45,dropDirection:'upLeft',...SHADOW_PRESETS[id]};
   assert.equal(activeShadowPreset(c),id);
   assert.equal(activeShadowPreset({...c,dropBlur:c.dropBlur+1}),'custom');

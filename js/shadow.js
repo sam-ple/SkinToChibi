@@ -4,7 +4,6 @@ export const SHADOW_DEFAULTS = Object.freeze({dropShadow:false,dropOpacity:35,dr
 export const SHADOW_PRESETS=Object.freeze({
   none:Object.freeze({dropShadow:false}),
   soft:Object.freeze({dropShadow:true,dropOpacity:30,dropDistance:5,dropBlur:12}),
-  crisp:Object.freeze({dropShadow:true,dropOpacity:65,dropDistance:8,dropBlur:2}),
 });
 export const SHADOW_DIRECTIONS=Object.freeze({
   downRight:Object.freeze([1,1]),downLeft:Object.freeze([-1,1]),
@@ -12,7 +11,7 @@ export const SHADOW_DIRECTIONS=Object.freeze({
 });
 export function activeShadowPreset(c){
   if(!c.dropShadow)return 'none';
-  return ['soft','crisp'].find(id=>Object.entries(SHADOW_PRESETS[id]).every(([key,value])=>c[key]===value))||'custom';
+  return Object.entries(SHADOW_PRESETS.soft).every(([key,value])=>c[key]===value)?'soft':'custom';
 }
 export function shadowOffset(c,w,h){
   const [x,y]=Object.hasOwn(SHADOW_DIRECTIONS,c.dropDirection)?SHADOW_DIRECTIONS[c.dropDirection]:SHADOW_DIRECTIONS.downRight;
