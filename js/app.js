@@ -1,40 +1,20 @@
+import { ja,en } from './translations.js';
 import { serializePose, parsePose, MAX_POSE_BYTES, poseFilename } from './pose-file.js';
 import { trimTransparentCanvas } from './trim.js';
 import { SkinRig, normalizeSkin, proportions } from './renderer.js';
-import { SHADOW_DEFAULTS, SHADOW_PRESETS, activeShadowPreset } from './shadow.js';
+import { SHADOW_DEFAULTS } from './shadow.js';
+import { mountEffectsControls } from './effects-controls.js';
 import { parts, base, zeroOffsets, defaultJoints, presetGroups, makePreset } from './presets.js';
 import { VIEW_PRESETS, activeView, mirrorPose, oppositePart } from './pose-tools.js';
 const $=id=>document.getElementById(id);
-const ja={local:'ブラウザ内処理',tagline:'自分のスキンを、ミニキャラに。',heads:'頭身',preview:'プレビュー',resetView:'視点リセット',drag:'クリックで移動・ドラッグで回転・スクロールで拡大縮小',resolution:'出力サイズ',download:'PNGを保存 ↓',skin:'スキン',sample:'サンプル',choose:'PNGを選択 / ドロップ',arm:'腕のモデル',auto:'自動',classic:'ワイド',slim:'スリム',pose:'ポーズ',reset:'リセット',poseHint:'左右はキャラクターから見た方向です。',camera:'カメラ・配置',appearance:'外観',lighting:'ライティング',shaded:'陰影あり',flat:'フラット',overlay:'スキンの2層目',layer3d:'2層目を立体化',background:'背景',transparent:'透過',solid:'単色',circle:'円形',disclaimer:'Minecraftの非公式ファンメイドツールです。MojangおよびMicrosoftによる承認を受けたものではなく、両社とは関係ありません。',credit:'描画エンジンは',based:'を元に改変。',head:'頭',body:'胴体',armR:'右腕',armL:'左腕',legR:'右脚',legL:'左脚',pitch:'前後 X',yaw:'左右 Y',roll:'傾き Z',angle:'水平回転',viewPitch:'上下回転',zoom:'拡大率',posX:'横位置',posY:'縦位置',thick:'厚み',stand:'基本',wave:'手を振る',jump:'ジャンプ',run:'走る',sit:'座る',cheer:'バンザイ',ready:'スキンを読み込みました。',invalid:'PNGスキンを読み込めませんでした。対応サイズを確認してください。',saved:'PNGを保存しました。',exportFail:'PNG保存に失敗しました。',webgl:'WebGLが利用できません。別のブラウザをお試しください。'};
-const en={local:'Local processing',tagline:'Turn your Minecraft skin into a mini character.',heads:'heads tall',preview:'Preview',resetView:'Reset view',drag:'Click to move · Drag to rotate · Scroll to zoom',resolution:'Export size',download:'Save PNG ↓',skin:'Skin',sample:'Sample',choose:'Select or drop a PNG',arm:'Arm model',auto:'Auto',classic:'Classic',slim:'Slim',pose:'Pose',reset:'Reset',poseHint:'Left and right refer to the character’s perspective.',camera:'Camera & framing',appearance:'Appearance',lighting:'Lighting',shaded:'Shaded',flat:'Flat',overlay:'Skin outer layer',layer3d:'3D outer layer',background:'Background',transparent:'Transparent',solid:'Solid',circle:'Circle',disclaimer:'Unofficial fan-made tool for Minecraft. Not approved by or affiliated with Mojang or Microsoft.',credit:'Rendering engine adapted from',based:'',head:'Head',body:'Body',armR:'Right arm',armL:'Left arm',legR:'Right leg',legL:'Left leg',pitch:'Pitch X',yaw:'Yaw Y',roll:'Roll Z',angle:'Rotation',viewPitch:'Elevation',zoom:'Zoom',posX:'Position X',posY:'Position Y',thick:'Thickness',stand:'Stand',wave:'Wave',jump:'Jump',run:'Run',sit:'Sit',cheer:'Cheer',ready:'Skin loaded.',invalid:'Could not load the PNG skin. Check supported dimensions.',saved:'PNG saved.',exportFail:'Could not save PNG.',webgl:'WebGL is unavailable. Try another browser.'};
-Object.assign(ja,{small:'小（512 × 512）',medium:'中（1024 × 1024）',large:'大（2048 × 2048）',square:'正方形',rotation:'回転',translation:'位置調整',moveX:'移動 X',moveY:'移動 Y',moveZ:'移動 Z',resetPart:'このパーツをリセット',colorChart:'カラーチャート',customColor:'自由な色',resetPosition:'位置リセット',moveHint:'各パーツの位置を調整できます。重なりや分離は自由です。',previewOnly:'円形プレビューは表示確認用です。出力は正方形です。'});
-Object.assign(en,{small:'Small (512 × 512)',medium:'Medium (1024 × 1024)',large:'Large (2048 × 2048)',square:'Square',rotation:'Rotation',translation:'Position adjustment',moveX:'Move X',moveY:'Move Y',moveZ:'Move Z',resetPart:'Reset this part',colorChart:'Color chart',customColor:'Custom color',resetPosition:'Reset position',moveHint:'Adjust each part’s position freely. Overlap and separation are allowed.',previewOnly:'Circular preview only. Exports remain square.'});
-Object.assign(ja,{outline:'輪郭線',outerLine:'外周線',innerLine:'パーツ境界線',white:'白',black:'黒',gray:'灰',lineWidth:'太さ (px)',outlineHint:'0pxで線なし。太さは512px出力を基準に自動調整されます。',joints:'関節（実験）',jointEnable:'肘・膝を有効化',jointHint:'ONにすると腕と脚を2分割して、肘と膝を曲げられます。OFFなら従来どおりです。',elbowR:'右肘',elbowL:'左肘',kneeR:'右膝',kneeL:'左膝',resetJoints:'関節をリセット'});
-Object.assign(en,{outline:'Outline',outerLine:'Outer outline',innerLine:'Part boundaries',white:'White',black:'Black',gray:'Gray',lineWidth:'Width (px)',outlineHint:'0 px disables the line. Width scales with output size relative to 512 px.',joints:'Joints (experimental)',jointEnable:'Enable elbows & knees',jointHint:'When enabled, arms and legs are split into two segments so elbows and knees can bend.',elbowR:'Right elbow',elbowL:'Left elbow',kneeR:'Right knee',kneeL:'Left knee',resetJoints:'Reset joints'});
-Object.assign(ja,{bodyType:'体型',bodyChibi:'2.4頭身',bodyNormal:'4頭身'});
-Object.assign(en,{bodyType:'Body type',bodyChibi:'2.4 heads',bodyNormal:'4 heads'});
-Object.assign(ja,{"skinRights":"ご自身が作成したスキン、または利用許可を得ているなど、使用する権利のあるスキン画像のみご使用ください。","usageTitle":"利用上の注意","imageRights":"生成した画像は、元のスキンの利用条件に従って、プロフィール画像やサムネイルなどにご使用ください。第三者の権利を侵害する利用は禁止します。","imagePrivacy":"スキン画像および生成画像はブラウザ内で処理され、本ツールからサーバーへの送信・保存は行いません。"});
-Object.assign(en,{"skinRights":"Please use only skin images you have the right to use, such as skins you created or have permission to use.","usageTitle":"Usage notes","imageRights":"You may use generated images for profile pictures, thumbnails, and other purposes, subject to the usage terms of the original skin. Do not infringe upon the rights of others.","imagePrivacy":"Skin images and generated images are processed locally in your browser. This tool does not upload or store them on a server."});
-Object.assign(ja,{shadow:'影',dropShadow:'ドロップシャドウ',groundShadow:'足元の影',dropOpacity:'濃さ (%)',dropDistance:'距離 (px)',dropBlur:'ぼかし (px)',groundOpacity:'濃さ (%)',shadowHint:'影はプレビューとPNG・コピーに反映されます。距離とぼかしは512px基準です。',copyImage:'画像をコピー',copied:'画像をクリップボードにコピーしました。',copyFail:'画像をコピーできませんでした。PNG保存をご利用ください。',copyUnavailable:'このブラウザや接続環境では画像コピーが利用できません。PNG保存をご利用ください。'});
-Object.assign(en,{shadow:'Shadows',dropShadow:'Drop shadow',groundShadow:'Ground shadow',dropOpacity:'Opacity (%)',dropDistance:'Distance (px)',dropBlur:'Blur (px)',groundOpacity:'Opacity (%)',shadowHint:'Shadows appear in the preview and exported/copied images. Distance and blur are relative to 512 px.',copyImage:'Copy image',copied:'Image copied to clipboard.',copyFail:'Could not copy the image. Please use Save PNG.',copyUnavailable:'Image copying is unavailable in this browser or connection. Please use Save PNG.'});
-Object.assign(ja,{shadowPreset:'影のプリセット',shadowNone:'なし',shadowSoft:'やわらかい',shadowCustom:'カスタム',shadowDirection:'影の向き',downRight:'右下 ↘',downLeft:'左下 ↙',upRight:'右上 ↗',upLeft:'左上 ↖'});
-Object.assign(en,{shadowPreset:'Shadow presets',shadowNone:'None',shadowSoft:'Soft',shadowCustom:'Custom',shadowDirection:'Shadow direction',downRight:'Bottom right ↘',downLeft:'Bottom left ↙',upRight:'Top right ↗',upLeft:'Top left ↖'});
-Object.assign(ja,{viewPresets:'視点',viewFront:'正面',viewDiagonal:'斜め',viewBack:'背面',viewRight:'右側面',viewLeft:'左側面',viewTop:'真上',mirrorPose:'左右反転',mirrorHint:'ポーズのみ左右反転（スキンの模様は維持）'});
-Object.assign(en,{viewPresets:'View',viewFront:'Front',viewDiagonal:'Angled',viewBack:'Back',viewRight:'Right side',viewLeft:'Left side',viewTop:'Top',mirrorPose:'Mirror pose',mirrorHint:'Mirror the pose, not the skin texture'});
-Object.assign(ja,{copyTrim:'コピー時に透明な余白を削除',copyTrimHint:'透過背景のときのみ。輪郭線・影を含めて切り抜きます。'});
-Object.assign(en,{copyTrim:'Trim transparent margins when copying',copyTrimHint:'Transparent backgrounds only. Includes outlines and shadows.'});
-Object.assign(ja,{operator:'運営・開発：',contact:'お問い合わせ：'});
-Object.assign(en,{operator:'Developed and maintained by:',contact:'Contact:'});
-Object.assign(ja,{savePose:'ポーズを保存',loadPose:'ポーズを読み込む',poseFileHint:'JSON形式。スキン・体型・外観は含みません。',poseNamePrompt:'ポーズ名（任意・80文字以内）。空欄でも保存できます。',poseSaved:'ポーズを保存しました。',poseLoaded:'ポーズを読み込みました。',poseSaveFail:'ポーズを保存できませんでした。名前や設定を確認してください。',poseLoadFail:'ポーズを読み込めませんでした。対応するJSON形式・数値範囲を確認してください。'});
-Object.assign(en,{savePose:'Save pose',loadPose:'Load pose',poseFileHint:'JSON only. Skin, body type and appearance are not included.',poseNamePrompt:'Pose name (optional, up to 80 characters). Leave blank to save without a name.',poseSaved:'Pose saved.',poseLoaded:'Pose loaded.',poseSaveFail:'Could not save the pose. Check its name and settings.',poseLoadFail:'Could not load the pose. Check the JSON format and value ranges.'});
 let lang=(navigator.language||'en').startsWith('ja')?'ja':'en';try{const saved=localStorage.getItem('stc-language');if(saved==='ja'||saved==='en')lang=saved}catch{}
 const t=k=>(lang==='ja'?ja:en)[k]||k;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 let offsets=zeroOffsets();
 let joints=defaultJoints();
-let pose=base(), selected='head', skin=null, slim=false, loading=false, ticket=0;
+let pose=base(), selected='head', skin=null, loading=false, ticket=0;
 const camera={yaw:25,camPitch:10,size:65,x:50,y:82.5};
-let cfg={...camera,...SHADOW_DEFAULTS,bodyType:'chibi',arm:'classic',overlay:true,layer3d:true,thick:3,shade:'shaded',outerWidth:0,innerWidth:0,outerColor:'#ffffff',innerColor:'#808080',joints:false,elbowR:0,elbowL:0,kneeR:0,kneeL:0};
+let cfg={...camera,...SHADOW_DEFAULTS,bodyType:'chibi',arm:'classic',overlay:true,layer3d:true,thick:3,shade:'flat',outerWidth:0,innerWidth:0,outerColor:'#ffffff',innerColor:'#808080',joints:false,elbowR:0,elbowL:0,kneeR:0,kneeL:0};
 const rig=new SkinRig($('stage'));
 function applyJointCfg(){Object.assign(cfg,{joints:joints.enabled,elbowR:joints.elbowR,elbowL:joints.elbowL,kneeR:joints.kneeR,kneeL:joints.kneeL});}
 function status(key){$('status').textContent=key?t(key):'';}
@@ -136,59 +116,7 @@ $('poseFile').addEventListener('change',async e=>{
   }catch{if(id===poseFileTicket)poseFileStatus('poseLoadFail');}
 });
 function renderThickness(){const host=$('thickness');host.replaceChildren();if(cfg.overlay&&cfg.layer3d)range(host,t('thick'),1,6,cfg.thick,1,v=>{cfg.thick=v;update()});}
-function renderOutline(){
-  const host=$('outlineControls');host.replaceChildren();
-  for(const [kind,label] of [['outer','outerLine'],['inner','innerLine']]){
-    const section=document.createElement('div');section.className='outline-section';
-    const title=document.createElement('div');title.className='control-title';title.textContent=t(label);section.append(title);
-    const colors=document.createElement('div');colors.className='outline-colors';colors.setAttribute('role','group');colors.setAttribute('aria-label',t(label));
-    const key=kind+'Color';
-    for(const [name,color] of [['white','#ffffff'],['black','#000000'],['gray','#808080']]){
-      const b=btn('',()=>{cfg[key]=color;for(const el of colors.children){el.setAttribute('aria-pressed',String(el.dataset.color===color));el.classList.toggle('active',el.dataset.color===color);}update()});
-      b.dataset.color=color;b.setAttribute('aria-pressed',String(cfg[key]===color));b.classList.toggle('active',cfg[key]===color);
-      const dot=document.createElement('span');dot.className='outline-dot';dot.style.backgroundColor=color;dot.setAttribute('aria-hidden','true');b.append(dot,document.createTextNode(t(name)));colors.append(b);
-    }
-    section.append(colors);range(section,t('lineWidth'),0,10,cfg[kind+'Width'],1,v=>{cfg[kind+'Width']=v;update()});host.append(section);
-  }
-}
-function renderShadows(){
-  const host=$('shadowControls');host.replaceChildren();
-  for(const [key,sliders] of [['dropShadow',[['dropOpacity',0,100],['dropDistance',0,20],['dropBlur',0,20]]],['groundShadow',[['groundOpacity',0,100]]]]){
-    const section=document.createElement('div');section.className='shadow-section';
-    const label=document.createElement('label');label.className='line';
-    const text=document.createElement('span');text.textContent=t(key);
-    const check=document.createElement('input');check.type='checkbox';check.id=key;check.checked=cfg[key];
-    check.addEventListener('change',()=>{cfg[key]=check.checked;renderShadows();update()});
-    label.append(text,check);if(key==='groundShadow')section.append(label);
-    let syncPreset=()=>{};
-    if(key==='dropShadow'){
-      const header=document.createElement('div');header.className='shadow-preset-heading';
-      const title=document.createElement('span');title.className='control-title';title.textContent=t('dropShadow');
-      const custom=document.createElement('small');custom.textContent=t('shadowCustom');custom.setAttribute('aria-live','polite');
-      header.append(title,custom);section.append(header);
-      const row=document.createElement('div');row.className='shadow-presets';row.setAttribute('role','group');row.setAttribute('aria-label',t('shadowPreset'));
-      for(const [id,name] of [['none','shadowNone'],['soft','shadowSoft']]){
-        const b=btn(t(name),()=>{Object.assign(cfg,SHADOW_PRESETS[id]);renderShadows();update()});
-        b.dataset.shadowPreset=id;row.append(b);
-      }
-      section.append(row);
-      syncPreset=()=>{const active=activeShadowPreset(cfg);custom.hidden=active!=='custom';for(const b of row.children){const on=b.dataset.shadowPreset===active;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));}};
-      syncPreset();
-      if(cfg.dropShadow){
-        const direction=document.createElement('div');direction.className='shadow-direction';
-        const name=document.createElement('span');name.className='control-title';name.textContent=t('shadowDirection');direction.append(name);
-        const group=document.createElement('div');group.className='choice-buttons direction-buttons';group.id='dropDirectionChoices';group.setAttribute('role','group');group.setAttribute('aria-label',t('shadowDirection'));
-        const sync=()=>{for(const b of group.children){const on=b.dataset.direction===cfg.dropDirection;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));}};
-        for(const id of ['upLeft','upRight','downLeft','downRight']){const b=btn(t(id),()=>{cfg.dropDirection=id;sync();update()});b.dataset.direction=id;group.append(b);}
-        sync();direction.append(group);section.append(direction);
-      }
-    }
-    if(cfg[key])for(const [name,min,max] of sliders)range(section,t(name),min,max,cfg[name],1,v=>{cfg[name]=v;syncPreset();update()});
-    host.append(section);
-  }
-}
-$('resetShadow').addEventListener('click',()=>{Object.assign(cfg,SHADOW_DEFAULTS);renderShadows();update()});
-$('resetOutline').addEventListener('click',()=>{Object.assign(cfg,{outerWidth:0,innerWidth:0,outerColor:'#ffffff',innerColor:'#808080'});renderOutline();update()});
+const {renderOutline,renderShadows}=mountEffectsControls(cfg,t,update);
 function renderPresets(){
   const el=$('presets');el.replaceChildren();
   for(const group of presetGroups){
@@ -204,10 +132,10 @@ function renderPresets(){
 }
 function translate(){document.documentElement.lang=lang;$('language').value=lang;document.querySelectorAll('[data-i]').forEach(el=>el.textContent=t(el.dataset.i));$('mirrorPose').title=t('mirrorHint');poseFileStatus(poseFileMessage);renderPose();renderViewButtons();renderCamera();renderPresets();renderThickness();renderOutline();renderShadows();syncBodyType();previewShape();syncChoices();status(rig.failed?'webgl':'');}
 $('language').addEventListener('change',()=>{lang=$('language').value;try{localStorage.setItem('stc-language',lang)}catch{}translate()});
-async function load(src){const id=++ticket;loading=true;syncExportButtons();try{const normalized=await normalizeSkin(src);if(id!==ticket)return;skin=normalized.dataUrl;slim=normalized.slim;cfg.arm=$('arm').value==='auto'?(slim?'slim':'classic'):$('arm').value;await update();if(id===ticket)status('ready');}catch(e){if(id===ticket)status('invalid');}finally{if(id===ticket){loading=false;syncExportButtons();}}}
+async function load(src){const id=++ticket;loading=true;syncExportButtons();try{const normalized=await normalizeSkin(src);if(id!==ticket)return;skin=normalized.dataUrl;cfg.arm=$('arm').value;await update();if(id===ticket)status('ready');}catch(e){if(id===ticket)status('invalid');}finally{if(id===ticket){loading=false;syncExportButtons();}}}
 async function file(f){if(!f)return;try{const sig=new Uint8Array(await f.slice(0,8).arrayBuffer());if(f.size>5*1024*1024||sig.length!==8||![137,80,78,71,13,10,26,10].every((v,i)=>sig[i]===v)){status('invalid');return}const url=URL.createObjectURL(f);try{await load(url)}finally{URL.revokeObjectURL(url)}}catch{status('invalid')}}
 $('skinFile').addEventListener('change',e=>{file(e.target.files[0]);e.target.value=''});const drop=$('drop');for(const ev of ['dragenter','dragover'])drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')});drop.addEventListener('dragleave',()=>drop.classList.remove('over'));drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');file(e.dataTransfer.files[0])});
-$('demo').addEventListener('click',()=>load('./assets/demo-skin.png'));$('arm').addEventListener('change',()=>{cfg.arm=$('arm').value==='auto'?(slim?'slim':'classic'):$('arm').value;update()});
+$('demo').addEventListener('click',()=>load('./assets/demo-skin.png'));$('arm').addEventListener('change',()=>{cfg.arm=$('arm').value;update()});
 function syncBodyType(){
   $('bodyType').value=cfg.bodyType;
   const m=proportions(cfg);
