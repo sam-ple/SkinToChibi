@@ -1,6 +1,6 @@
 # SkinToChibi
 
-v0.0.23
+v0.0.24
 
 **Your Skin. Your Chibi.**  
 自分のスキンを、ミニキャラに。
@@ -9,6 +9,7 @@ Minecraftスキンから2.4頭身の3Dミニキャラ画像や通常の4頭身�
 
 ## 機能（β版）
 - 64×64 / 64×32 / 128×128 / 128×64 PNGスキンの読み込み、腕モデル（ワイド・スリム）の手動切替、初期値ワイド
+- 両ページでJava版ユーザー名（半角英数字とアンダースコア3〜16文字）から任意でスキンを取得。取得ボタンまたはEnterで実行します。MCHeadsの返す画像を読み込み、入力IDは保存しません。腕モデルは手動選択です。
 - 2.4頭身（初期値）・通常4頭身の切替、頭・胴体・左右の腕と脚をそれぞれ3軸で回転・位置調整（詳細設定）
 - 60種類のポーズプリセット（実験版）、オプションの肘・膝の関節（0～135°）、ポーズの左右反転、6種類の視点プリセット、視点・ズーム・配置調整（クリックでモデル中心を移動、ドラッグで回転、スクロールで拡大縮小、位置リセット）
 - ポーズのJSON保存・読み込み（任意の名前、6パーツの回転・位置、肘・膝の設定のみ）。スキン・体型・カメラ・外観は含まない。
@@ -20,7 +21,7 @@ Minecraftスキンから2.4頭身の3Dミニキャラ画像や通常の4頭身�
 - 画像コピー（PNG、選択した解像度と背景・輪郭線・影を反映）。HTTPSまたはlocalhost、対応ブラウザが必要です。貼り付け先によって透過が維持されない場合があります。透過背景の場合はコピー時のみ透明な余白を削除できます（任意・初期値OFF）。輪郭線や影の半透明部分を含む範囲で切り抜き、拡大縮小は行いません。PNG保存は従来どおり正方形です。
 - 日本語 / English、レスポンシブUI
 
-スキンと出力画像はブラウザ内で処理し、サーバーへ送信しません。外部ライブラリ・API・バックエンドは不要です。
+スキンと出力画像の描画・編集はブラウザ内で行います。PNG読み込みは外部API不要です。任意のJava版ユーザー名によるスキン取得時のみ、外部サービス [MCHeads](https://mc-heads.net/) を利用します。独自のバックエンドや外部ライブラリは不要です。
 
 自由なポーズ編集ではパーツの重なりや分離が可能です。関節を大きく曲げると角張りや交差が発生する場合があります。プリセットは実験段階です。
 
@@ -58,13 +59,15 @@ To suggest a community preset, contact the maintainer via [X (@96ru)](https://x.
 
 生成した画像は、元のスキンの利用条件に従って、プロフィール画像やサムネイルなどにご使用ください。第三者の権利を侵害する利用は禁止します。
 
-スキン画像および生成画像はブラウザ内で処理され、本ツールからサーバーへの送信・保存は行いません。
+PNGから読み込んだスキンと生成画像はブラウザ内で処理し、当ツールのサーバーへの送信・保存は行いません。画像共有を選択した場合は、選択した共有先に画像が渡されます。
+
+Java版ユーザー名による取得時のみ、入力した名前とIPアドレス等の通信情報がMCHeadsに送信されます。MCHeadsのサイトにはユーザー名ごとの検索・リクエスト統計が掲載されています。取得先のログ保存期間等は未確認です。公開スキンであっても利用権があるとは限りません。キャッシュ（公式案内は24時間）、サービス停止、別の画像や初期スキンが返る可能性を考慮し、取得した画像をご確認ください。ログインやパスワードは不要です。PNG読み込みは引き続き利用できます。
 
 **Please use only skin images you have the right to use, such as skins you created or have permission to use.**
 
 You may use generated images for profile pictures, thumbnails, and other purposes, subject to the usage terms of the original skin. Do not infringe upon the rights of others.
 
-Skin images and generated images are processed locally in your browser. This tool does not upload or store them on a server.
+Local PNG skins and generated images are processed in your browser and are not uploaded to or stored on this tool’s server. If you choose to share an image, it is passed to the selected destination. Optional Java Edition username lookup sends the username and connection information, including your IP address, to MCHeads only on submission. MCHeads may process and publish per-username request statistics; its data retention details have not been verified. The retrieved image may be cached or a fallback skin. Check the result and only use skins you have rights to use. No password or account login is needed. PNG loading remains available.
 
 プログラムのMITライセンスは、読み込むスキンや生成画像に含まれる第三者の素材の利用許可を与えるものではありません。
 
@@ -99,6 +102,8 @@ Minecraftの非公式ファンメイドツールです。MojangおよびMicrosof
 SkinToChibi is an independent fan-made tool for Minecraft, not approved by or affiliated with Mojang or Microsoft.
 
 The WebGL rendering and skin normalization code is adapted from [BlockTuber](https://github.com/rikeigakaridev-crypto/blocktuber), originally developed by shin_rikeigakari (MIT License). The original copyright notice and license are retained in `LICENSE` and `js/renderer.js`. The editor interface and pose/export functionality are developed separately for SkinToChibi. The included sample skin is an original sample for this project.
+
+Optional skin lookup provided by [MCHeads](https://mc-heads.net/).
 
 MIT License. See [LICENSE](LICENSE).
 

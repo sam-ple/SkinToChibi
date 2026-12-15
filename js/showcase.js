@@ -1,3 +1,4 @@
+import { mountSkinInputs } from './skin-input.js';
 import { mountShare } from './share.js';
 import { normalizeSkin, SkinRig } from './renderer.js';
 import { SHADOW_DEFAULTS, SHADOW_PRESETS } from './shadow.js';
@@ -15,7 +16,7 @@ const t=k=>(lang==='ja'?ja:en)[k]||k;
 const preview=$('showcaseCanvas'), rig=new SkinRig($('renderHost'));
 const state={arm:'classic',shade:'flat',bgColor:'#cfe7f2',resolution:1024,count:4,cuts:freshCuts()};
 const cfg={...SHADOW_DEFAULTS,...SHADOW_PRESETS.soft,outerWidth:6,innerWidth:0,outerColor:'#ffffff',innerColor:'#808080'};
-let skin=null,loading=false,exporting=false,busy=false,dirty=false,valid=false,ticket=0,timer=0,message='';
+let skin=null,loading=false,exporting=false,busy=false,dirty=false,valid=false,timer=0,message='';
 function status(key){message=key;$('status').textContent=key?t(key):'';}
 function syncButtons(){const disabled=loading||exporting||busy||dirty||!valid||!skin||rig.failed;for(const id of ['download','copyImage','shareImage','shareX'])$(id).disabled=disabled;}
 function schedule(){dirty=true;valid=false;syncButtons();clearTimeout(timer);if(skin&&!loading&&!rig.failed){status('rendering');timer=setTimeout(render,60);}}
@@ -26,7 +27,7 @@ function option(value,label){const el=document.createElement('option');el.value=
 function selectField(label,select){const el=document.createElement('label');const span=document.createElement('span');span.textContent=label;el.append(span,select);return el;}
 function renderCuts(){const host=$('cutControls');host.replaceChildren();state.cuts.slice(0,state.count).forEach((cut,i)=>{const row=document.createElement('div');row.className='cut-row';const heading=document.createElement('h3');heading.textContent=t((state.count===2?['cutMain','cutRight']:state.count===3?['cutMain','cut1','cut3']:['cutMain','cut1','cut2','cut3'])[i]);const fields=document.createElement('div');fields.className='cut-fields';const view=document.createElement('select');view.id=`cutView${i}`;for(const v of VIEW_PRESETS)view.append(option(v.id,t(v.id)));view.value=cut.view;view.addEventListener('change',()=>{cut.view=view.value;schedule()});const pose=document.createElement('select');pose.id=`cutPose${i}`;for(const g of presetGroups){const group=document.createElement('optgroup');group.label=g[lang];for(const p of g.poses)group.append(option(p.id,p[lang]));pose.append(group);}pose.value=cut.pose;pose.addEventListener('change',()=>{cut.pose=pose.value;schedule()});fields.append(selectField(t('viewPresets'),view),selectField(t('pose'),pose));row.append(heading,fields);host.append(row);});}
 $('resetCuts').addEventListener('click',()=>{state.cuts=freshCuts();renderCuts();schedule()});
-function translate(){document.documentElement.lang=lang;$('language').value=lang;document.querySelectorAll('[data-i]').forEach(el=>el.textContent=t(el.dataset.i));renderChoices();renderCuts();renderOutline();renderShadows();status(message);}
+function translate(){document.documentElement.lang=lang;$('language').value=lang;document.querySelectorAll('[data-i]').forEach(el=>el.textContent=t(el.dataset.i));renderChoices();renderCuts();renderOutline();renderShadows();skinInputs.translate();status(message);}
 $('language').addEventListener('change',()=>{lang=$('language').value;try{localStorage.setItem('stc-language',lang)}catch{}translate()});
 const favorites=['#ffffff','#222222','#d9f1e9','#b8d8ed','#f3c7d8','#d7c8ec','#f6e2ae','#e9b899','#b8dfca','#b9c0cc','#f2e5d4','#d8edb6'];
 function hslHex(h,s,l){s/=100;l/=100;const a=s*Math.min(l,1-l);const ch=n=>{const k=(n+h/30)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')};return `#${ch(0)}${ch(8)}${ch(4)}`;}
@@ -55,11 +56,10 @@ async function compose(snapshot){
   return out;
 }
 async function render(){if(busy||loading||!skin||rig.failed)return;busy=true;dirty=false;syncButtons();const source=skin;const snapshot={...state,cuts:state.cuts.map(c=>({...c})),effects:{...cfg},source};try{const out=await compose(snapshot);if(!dirty&&source===skin&&!loading){preview.width=out.width;preview.height=out.height;preview.getContext('2d').drawImage(out,0,0);valid=true;status('ready');}}catch(e){console.error(e);if(!dirty)status('renderFail');}finally{busy=false;syncButtons();if(dirty&&!loading)schedule();}}
-async function load(src){const id=++ticket;loading=true;syncButtons();try{const normalized=await normalizeSkin(src);if(id!==ticket)return;skin=normalized.dataUrl;valid=false;dirty=true;}catch{if(id===ticket)status('invalid');}finally{if(id===ticket){loading=false;if(dirty||!valid)schedule();else syncButtons();}}}
-async function file(f){if(!f)return;try{const sig=new Uint8Array(await f.slice(0,8).arrayBuffer());if(f.size>5*1024*1024||sig.length!==8||![137,80,78,71,13,10,26,10].every((v,i)=>sig[i]===v)){status('invalid');return}const url=URL.createObjectURL(f);try{await load(url)}finally{URL.revokeObjectURL(url)}}catch{status('invalid')}}
-$('skinFile').addEventListener('change',e=>{file(e.target.files[0]);e.target.value=''});const drop=$('drop');for(const ev of ['dragenter','dragover'])drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')});drop.addEventListener('dragleave',()=>drop.classList.remove('over'));drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');file(e.dataTransfer.files[0])});$('demo').addEventListener('click',()=>load('./assets/demo-skin.png'));
+
 const png=()=>new Promise((resolve,reject)=>preview.toBlob(b=>b?resolve(b):reject(new Error('PNG')),'image/png'));
 $('download').addEventListener('click',async()=>{if($('download').disabled)return;exporting=true;syncButtons();const n=preview.width;try{const blob=await png(),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`SkinToChibi-showcase-${n}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);status('saved')}catch{status('exportFail')}finally{exporting=false;syncButtons()}});
 $('copyImage').addEventListener('click',async()=>{if($('copyImage').disabled)return;if(!window.isSecureContext||typeof ClipboardItem==='undefined'||!navigator.clipboard?.write){status('copyUnavailable');return;}exporting=true;syncButtons();try{const promise=png();promise.catch(()=>{});await navigator.clipboard.write([new ClipboardItem({'image/png':promise})]);status('copied')}catch{status('copyFail')}finally{exporting=false;syncButtons()}});
 mountShare({canvas:()=>preview,lang:()=>lang,status,page:'showcase.html',canExport:()=>!$('download').disabled});
-translate();syncButtons();if(rig.failed)status('webgl');else load('./assets/demo-skin.png');
+const skinInputs=mountSkinInputs({normalize:normalizeSkin,apply:normalized=>{skin=normalized.dataUrl;valid=false;dirty=true;},setBusy:value=>{loading=value;if(!value&&(dirty||!valid)&&skin)schedule();else syncButtons();},status,t});
+translate();syncButtons();if(rig.failed)status('webgl');else skinInputs.sample();

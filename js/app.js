@@ -1,3 +1,4 @@
+import { mountSkinInputs } from './skin-input.js';
 import { mountShare } from './share.js';
 import { ja,en } from './translations.js';
 import { serializePose, parsePose, MAX_POSE_BYTES, poseFilename } from './pose-file.js';
@@ -13,7 +14,7 @@ const t=k=>(lang==='ja'?ja:en)[k]||k;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 let offsets=zeroOffsets();
 let joints=defaultJoints();
-let pose=base(), selected='head', skin=null, loading=false, ticket=0;
+let pose=base(), selected='head', skin=null, loading=false;
 const camera={yaw:25,camPitch:10,size:65,x:50,y:82.5};
 let cfg={...camera,...SHADOW_DEFAULTS,bodyType:'chibi',arm:'classic',overlay:true,layer3d:true,thick:3,shade:'flat',outerWidth:0,innerWidth:0,outerColor:'#ffffff',innerColor:'#808080',joints:false,elbowR:0,elbowL:0,kneeR:0,kneeL:0};
 const rig=new SkinRig($('stage'));
@@ -131,12 +132,9 @@ function renderPresets(){
     section.append(row);el.append(section);
   }
 }
-function translate(){document.documentElement.lang=lang;$('language').value=lang;document.querySelectorAll('[data-i]').forEach(el=>el.textContent=t(el.dataset.i));$('mirrorPose').title=t('mirrorHint');poseFileStatus(poseFileMessage);renderPose();renderViewButtons();renderCamera();renderPresets();renderThickness();renderOutline();renderShadows();syncBodyType();previewShape();syncChoices();status(rig.failed?'webgl':'');}
+function translate(){document.documentElement.lang=lang;$('language').value=lang;document.querySelectorAll('[data-i]').forEach(el=>el.textContent=t(el.dataset.i));$('mirrorPose').title=t('mirrorHint');poseFileStatus(poseFileMessage);renderPose();renderViewButtons();renderCamera();renderPresets();renderThickness();renderOutline();renderShadows();syncBodyType();previewShape();syncChoices();skinInputs.translate();status(rig.failed?'webgl':'');}
 $('language').addEventListener('change',()=>{lang=$('language').value;try{localStorage.setItem('stc-language',lang)}catch{}translate()});
-async function load(src){const id=++ticket;loading=true;syncExportButtons();try{const normalized=await normalizeSkin(src);if(id!==ticket)return;skin=normalized.dataUrl;cfg.arm=$('arm').value;await update();if(id===ticket)status('ready');}catch(e){if(id===ticket)status('invalid');}finally{if(id===ticket){loading=false;syncExportButtons();}}}
-async function file(f){if(!f)return;try{const sig=new Uint8Array(await f.slice(0,8).arrayBuffer());if(f.size>5*1024*1024||sig.length!==8||![137,80,78,71,13,10,26,10].every((v,i)=>sig[i]===v)){status('invalid');return}const url=URL.createObjectURL(f);try{await load(url)}finally{URL.revokeObjectURL(url)}}catch{status('invalid')}}
-$('skinFile').addEventListener('change',e=>{file(e.target.files[0]);e.target.value=''});const drop=$('drop');for(const ev of ['dragenter','dragover'])drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')});drop.addEventListener('dragleave',()=>drop.classList.remove('over'));drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');file(e.dataTransfer.files[0])});
-$('demo').addEventListener('click',()=>load('./assets/demo-skin.png'));$('arm').addEventListener('change',()=>{cfg.arm=$('arm').value;update()});
+$('arm').addEventListener('change',()=>{cfg.arm=$('arm').value;update()});
 function syncBodyType(){
   $('bodyType').value=cfg.bodyType;
   const m=proportions(cfg);
@@ -202,4 +200,5 @@ $('copyImage').addEventListener('click',async()=>{
   }catch(e){status('copyFail')}finally{exporting=false;syncExportButtons()}
 });
 mountShare({canvas:()=>makeExportCanvas(Number($('resolution').value)),lang:()=>lang,status,canExport});
-mountChoices();translate();bg();syncExportButtons();if(!rig.failed)load('./assets/demo-skin.png');
+const skinInputs=mountSkinInputs({normalize:normalizeSkin,apply:async normalized=>{skin=normalized.dataUrl;cfg.arm=$('arm').value;await update();},setBusy:value=>{loading=value;syncExportButtons();},status,t});
+mountChoices();translate();bg();syncExportButtons();if(!rig.failed)skinInputs.sample();
