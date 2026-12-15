@@ -93,3 +93,7 @@ select[hidden]{display:none!important}.choice-buttons{display:flex;gap:5px;flex-
   .share-actions,.mobile-output .share-actions{grid-template-columns:minmax(0,1fr)}
   .share-actions #shareX{width:100%}
 }
+
+/* Optional external help link; no embedded player or remote resources. */
+.demo-link{display:inline-flex;align-items:center;gap:6px;color:var(--accent);font-size:12px;font-weight:600;line-height:1.5;text-decoration:underline;text-underline-offset:3px;margin-top:5px;min-height:28px;max-width:100%}.demo-link svg{flex:none}.demo-link span:last-child{flex:none}.demo-link:hover{color:#115642}
+@media(max-width:780px){.demo-link{min-height:36px}.intro>div:first-child{min-width:0}}
