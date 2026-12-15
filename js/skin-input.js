@@ -7,8 +7,12 @@ export function usernameURL(value){
 }
 export async function validatePNG(blob){
   if(blob.size>MAX_SKIN_BYTES)throw new Error('PNG too large');
-  const sig=new Uint8Array(await blob.slice(0,8).arrayBuffer());
-  if(sig.length!==8||![137,80,78,71,13,10,26,10].every((v,i)=>v===sig[i]))throw new Error('Invalid PNG');
+  const header=await blob.slice(0,33).arrayBuffer(), sig=new Uint8Array(header);
+  if(sig.length!==33||![137,80,78,71,13,10,26,10].every((v,i)=>v===sig[i]))throw new Error('Invalid PNG');
+  const view=new DataView(header);
+  if(view.getUint32(8)!==13||String.fromCharCode(...sig.slice(12,16))!=='IHDR')throw new Error('Invalid PNG header');
+  const w=view.getUint32(16),h=view.getUint32(20);
+  if(![64,128].includes(w)||(h!==w&&h!==w/2))throw new Error('Unsupported skin dimensions');
   return blob;
 }
 export async function fetchSkin(name,signal,request=fetch){

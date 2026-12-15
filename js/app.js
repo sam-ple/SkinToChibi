@@ -10,13 +10,13 @@ import { parts, base, zeroOffsets, defaultJoints, presetGroups, makePreset } fro
 import { VIEW_PRESETS, activeView, mirrorPose, oppositePart } from './pose-tools.js';
 const $=id=>document.getElementById(id);
 let lang=(navigator.language||'en').startsWith('ja')?'ja':'en';try{const saved=localStorage.getItem('stc-language');if(saved==='ja'||saved==='en')lang=saved}catch{}
-const t=k=>(lang==='ja'?ja:en)[k]||k;
+const t=k=>(lang==='ja'?ja:en)[k]??k;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 let offsets=zeroOffsets();
 let joints=defaultJoints();
 let pose=base(), selected='head', skin=null, loading=false;
 const camera={yaw:25,camPitch:10,size:65,x:50,y:82.5};
-let cfg={...camera,...SHADOW_DEFAULTS,bodyType:'chibi',arm:'classic',overlay:true,layer3d:true,thick:3,shade:'flat',outerWidth:0,innerWidth:0,outerColor:'#ffffff',innerColor:'#808080',joints:false,elbowR:0,elbowL:0,kneeR:0,kneeL:0};
+let cfg={...camera,...SHADOW_DEFAULTS,bodyType:'chibi',arm:'classic',overlay:true,layer3d:true,thick:0,shade:'flat',outerWidth:0,innerWidth:0,outerColor:'#ffffff',innerColor:'#808080',joints:false,elbowR:0,elbowL:0,kneeR:0,kneeL:0};
 const rig=new SkinRig($('stage'));
 function applyJointCfg(){Object.assign(cfg,{joints:joints.enabled,elbowR:joints.elbowR,elbowL:joints.elbowL,kneeR:joints.kneeR,kneeL:joints.kneeL});}
 function status(key){$('status').textContent=key?t(key):'';}
@@ -117,7 +117,7 @@ $('poseFile').addEventListener('change',async e=>{
     renderPose();update();poseFileStatus('poseLoaded');
   }catch{if(id===poseFileTicket)poseFileStatus('poseLoadFail');}
 });
-function renderThickness(){const host=$('thickness');host.replaceChildren();if(cfg.overlay&&cfg.layer3d)range(host,t('thick'),1,6,cfg.thick,1,v=>{cfg.thick=v;update()});}
+function renderThickness(){const host=$('thickness');host.replaceChildren();const enabled=cfg.overlay&&cfg.layer3d;document.querySelector('[data-i=thickHint]').hidden=!enabled;if(enabled)range(host,t('thick'),0,6,cfg.thick,1,v=>{cfg.thick=v;update()});}
 const {renderOutline,renderShadows}=mountEffectsControls(cfg,t,update);
 function renderPresets(){
   const el=$('presets');el.replaceChildren();

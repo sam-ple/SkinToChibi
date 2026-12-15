@@ -12,9 +12,9 @@ Object.assign(ja,{showcaseTitle:'スキン紹介画像',showcaseTagline:'複数�
 Object.assign(en,{showcaseTitle:'Skin showcase',showcaseTagline:'Combine multiple views and poses into one image.',beta:'Beta',showcaseHint:'Main image on the left, one to three on the right. Choose each view and pose independently.',cuts:'Views & poses',cutMain:'Main (left)',cut1:'Top right',cut2:'Middle right',cut3:'Bottom right',commonEffects:'Shared by all panels.',rendering:'Rendering…',renderFail:'Could not render. Change a setting to retry.'});
 const $=id=>document.getElementById(id);
 let lang=(navigator.language||'en').startsWith('ja')?'ja':'en';try{const v=localStorage.getItem('stc-language');if(v==='ja'||v==='en')lang=v}catch{}
-const t=k=>(lang==='ja'?ja:en)[k]||k;
+const t=k=>(lang==='ja'?ja:en)[k]??k;
 const preview=$('showcaseCanvas'), rig=new SkinRig($('renderHost'));
-const state={arm:'classic',shade:'flat',bgColor:'#cfe7f2',resolution:1024,count:4,cuts:freshCuts()};
+const state={arm:'classic',shade:'flat',thick:0,bgColor:'#cfe7f2',resolution:1024,count:4,cuts:freshCuts()};
 const cfg={...SHADOW_DEFAULTS,...SHADOW_PRESETS.soft,outerWidth:6,innerWidth:0,outerColor:'#ffffff',innerColor:'#808080'};
 let skin=null,loading=false,exporting=false,busy=false,dirty=false,valid=false,timer=0,message='';
 function status(key){message=key;$('status').textContent=key?t(key):'';}
@@ -23,11 +23,19 @@ function schedule(){dirty=true;valid=false;syncButtons();clearTimeout(timer);if(
 const {renderOutline,renderShadows}=mountEffectsControls(cfg,t,schedule);
 function buttons(id,options,value,pick){const host=$(id);host.replaceChildren();for(const [v,label] of options){const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.value=v;b.setAttribute('aria-pressed',String(v===value));b.classList.toggle('active',v===value);b.addEventListener('click',()=>{if(v===value)return;pick(v);renderChoices();schedule()});host.append(b);}}
 function renderChoices(){buttons('layoutChoices',[2,3,4].map(n=>[n,`${n}${t('cutSuffix')}`]),state.count,v=>{state.count=v;renderCuts()});buttons('armChoices',[['classic',t('classic')],['slim',t('slim')]],state.arm,v=>state.arm=v);buttons('shadeChoices',[['flat',t('flat')],['shaded',t('shaded')]],state.shade,v=>state.shade=v);buttons('resolutionChoices',[512,1024,2048].map(n=>[n,String(n)]),state.resolution,v=>state.resolution=v);}
+function renderThickness(){
+  const host=$('thickness');host.replaceChildren();const row=document.createElement('label');row.className='range';
+  const title=document.createElement('span');title.textContent=t('thick');const range=document.createElement('input'),number=document.createElement('input');
+  range.type='range';number.type='number';for(const el of [range,number]){el.min=0;el.max=6;el.step=1;el.value=state.thick;el.setAttribute('aria-label',t('thick'));}
+  function apply(v){state.thick=v;range.value=number.value=v;schedule();}
+  range.addEventListener('input',()=>apply(Number(range.value)));number.addEventListener('change',()=>apply(number.value===''||!Number.isFinite(Number(number.value))?state.thick:Math.max(0,Math.min(6,Math.round(Number(number.value))))));
+  row.append(title,range,number);host.append(row);
+}
 function option(value,label){const el=document.createElement('option');el.value=value;el.textContent=label;return el;}
 function selectField(label,select){const el=document.createElement('label');const span=document.createElement('span');span.textContent=label;el.append(span,select);return el;}
 function renderCuts(){const host=$('cutControls');host.replaceChildren();state.cuts.slice(0,state.count).forEach((cut,i)=>{const row=document.createElement('div');row.className='cut-row';const heading=document.createElement('h3');heading.textContent=t((state.count===2?['cutMain','cutRight']:state.count===3?['cutMain','cut1','cut3']:['cutMain','cut1','cut2','cut3'])[i]);const fields=document.createElement('div');fields.className='cut-fields';const view=document.createElement('select');view.id=`cutView${i}`;for(const v of VIEW_PRESETS)view.append(option(v.id,t(v.id)));view.value=cut.view;view.addEventListener('change',()=>{cut.view=view.value;schedule()});const pose=document.createElement('select');pose.id=`cutPose${i}`;for(const g of presetGroups){const group=document.createElement('optgroup');group.label=g[lang];for(const p of g.poses)group.append(option(p.id,p[lang]));pose.append(group);}pose.value=cut.pose;pose.addEventListener('change',()=>{cut.pose=pose.value;schedule()});fields.append(selectField(t('viewPresets'),view),selectField(t('pose'),pose));row.append(heading,fields);host.append(row);});}
 $('resetCuts').addEventListener('click',()=>{state.cuts=freshCuts();renderCuts();schedule()});
-function translate(){document.documentElement.lang=lang;$('language').value=lang;document.querySelectorAll('[data-i]').forEach(el=>el.textContent=t(el.dataset.i));renderChoices();renderCuts();renderOutline();renderShadows();skinInputs.translate();status(message);}
+function translate(){document.documentElement.lang=lang;$('language').value=lang;document.querySelectorAll('[data-i]').forEach(el=>el.textContent=t(el.dataset.i));renderChoices();renderCuts();renderThickness();renderOutline();renderShadows();skinInputs.translate();status(message);}
 $('language').addEventListener('change',()=>{lang=$('language').value;try{localStorage.setItem('stc-language',lang)}catch{}translate()});
 const favorites=['#ffffff','#222222','#d9f1e9','#b8d8ed','#f3c7d8','#d7c8ec','#f6e2ae','#e9b899','#b8dfca','#b9c0cc','#f2e5d4','#d8edb6'];
 function hslHex(h,s,l){s/=100;l/=100;const a=s*Math.min(l,1-l);const ch=n=>{const k=(n+h/30)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')};return `#${ch(0)}${ch(8)}${ch(4)}`;}
@@ -37,7 +45,7 @@ function setColor(c){state.bgColor=c;$('colorValue').textContent=c;for(const b o
 $('bgColor').addEventListener('input',()=>setColor($('bgColor').value));
 function newCanvas(w,h=w){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
 async function compose(snapshot){
-  const {resolution:n,cuts,arm,shade,bgColor,effects,source}=snapshot;
+  const {resolution:n,cuts,arm,shade,thick,bgColor,effects,source}=snapshot;
   const out=newCanvas(n),ctx=out.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,n,n);
   const panels=layout(n,snapshot.count);
   for(let i=0;i<panels.length;i++){
@@ -46,7 +54,7 @@ async function compose(snapshot){
     // Keep all preset poses inside a square render, then fit their actual alpha bounds to the portrait slot.
     const size=Math.min(2048,Math.max(512,Math.ceil(Math.max(box.w,box.h)*1.3)));
     rig.pose(p.pose,p.offsets,false);
-    await rig.set({bodyType:'normal',arm,shade,overlay:true,layer3d:true,thick:3,...effects,...view,size:52,x:50,y:76,joints:p.joints.enabled,elbowR:p.joints.elbowR,elbowL:p.joints.elbowL,kneeR:p.joints.kneeR,kneeL:p.joints.kneeL},source);
+    await rig.set({bodyType:'normal',arm,shade,overlay:true,layer3d:true,thick,...effects,...view,size:52,x:50,y:76,joints:p.joints.enabled,elbowR:p.joints.elbowR,elbowL:p.joints.elbowL,kneeR:p.joints.kneeR,kneeL:p.joints.kneeL},source);
     rig.draw(size);
     const scratch=newCanvas(size),sc=scratch.getContext('2d',{willReadFrequently:true});sc.drawImage(rig.canvas,0,0);
     const bounds=alphaBounds(sc.getImageData(0,0,size,size).data,size,size);

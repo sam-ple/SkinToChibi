@@ -6,6 +6,14 @@ const png=new Blob([readFileSync(new URL('../assets/demo-skin.png',import.meta.u
 assert.equal(usernameURL(' MHF_Steve '),'https://mc-heads.net/skin/MHF_Steve');
 for(const name of ['','a','abc def','abc/def','abc?foo','あいう','a'.repeat(17)])assert.throws(()=>usernameURL(name));
 assert.equal(await validatePNG(png),png);
+// Reject unsupported dimensions before the browser decodes the image.
+const bytes=await png.arrayBuffer();
+for(const [w,h] of [[64,64],[64,32],[128,128],[128,64],[4096,4096],[64,128],[0,0]]){
+ const header=bytes.slice(0),v=new DataView(header);v.setUint32(16,w);v.setUint32(20,h);const candidate=new Blob([header]);
+ if([64,128].includes(w)&&(h===w||h===w/2))assert.equal(await validatePNG(candidate),candidate);
+ else await assert.rejects(validatePNG(candidate));
+}
+await assert.rejects(validatePNG(png.slice(0,8)));
 await assert.rejects(validatePNG(new Blob(['not png'])));
 await assert.rejects(validatePNG(new Blob([new Uint8Array(MAX_SKIN_BYTES+1)])));
 const signal=new AbortController().signal;

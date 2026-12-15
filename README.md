@@ -1,6 +1,6 @@
 # SkinToChibi
 
-v0.0.25
+v0.1.0
 
 **Your Skin. Your Chibi.**  
 自分のスキンを、ミニキャラに。
@@ -13,7 +13,7 @@ Minecraftスキンから2.4頭身の3Dミニキャラ画像や通常の4頭身�
 - 2.4頭身（初期値）・通常4頭身の切替、頭・胴体・左右の腕と脚をそれぞれ3軸で回転・位置調整（詳細設定）
 - 60種類のポーズプリセット（実験版）、オプションの肘・膝の関節（0～135°）、ポーズの左右反転、6種類の視点プリセット、視点・ズーム・配置調整（クリックでモデル中心を移動、ドラッグで回転、スクロールで拡大縮小、位置リセット）
 - ポーズのJSON保存・読み込み（任意の名前、6パーツの回転・位置、肘・膝の設定のみ）。スキン・体型・カメラ・外観は含まない。
-- 立体的なスキン外層、厚み、ライティング（初期値フラット・陰影あり）の切替
+- 立体的なスキン外層（厚み0～6、初期値0。0は2層目の模様を残して凹凸なし）、ライティング（初期値フラット・陰影あり）の切替
 - 透過・単色・円形背景、カラーチャート（84色）・自由なカラーピッカー
 - 正方形／円形プレビュー（通常のPNG保存は正方形）、小 512 / 中 1024（初期値）/ 大 2048 px のPNG保存
 - 外周線とパーツ境界線を独立調整（白・黒・灰、0～10px、初期値0）
@@ -28,11 +28,11 @@ Minecraftスキンから2.4頭身の3Dミニキャラ画像や通常の4頭身�
 ## スキン紹介画像 β / Skin showcase
 
 - `showcase.html`：4頭身のキャラクターを左のメイン1枚と右の縦1〜3枚に配置する2・3・4カットの固定レイアウト（初期値4、2カットは左右均等）。切り替え時は非表示の視点・ポーズも保持。各カットで6方向の視点と全60種類のポーズを独立して選択できます。初期値は左が斜め、右が上から正面・背面・右側面、全カット基本ポーズ。
-- 腕モデル、ライティング、背景色、輪郭線、影は全カット共通。ワイド・フラットが初期値。白い外周線6px、やわらかいドロップシャドウが初期値で、通常ページと同じ調整UIを利用できます。輪郭線・影のリセットは通常ページと同様にOFFへ戻します。
+- 腕モデル、ライティング、2層目の厚み（0～6、初期値0）、背景色、輪郭線、影は全カット共通。ワイド・フラットが初期値。白い外周線6px、やわらかいドロップシャドウが初期値で、通常ページと同じ調整UIを利用できます。輪郭線・影のリセットは通常ページと同様にOFFへ戻します。
 - 512 / 1024 / 2048 px の正方形PNG保存・コピー。各カットの描画は選択解像度に合わせて行い、透明領域を詰めてパネル内に収めます。画像にロゴや透かしは入りません。
 - ページ間で言語設定を共有します。スキンやポーズ・外観の編集状態はページ間で共有しません。紹介ページには文字入れ・自由レイアウト編集はありません。
 
-Two to four independently selectable camera views and poses, normal proportions only, shared arm model, flat/shaded lighting, background, outlines and shadows. The selectable two-, three- or four-panel layout exports square PNGs at 512/1024/2048 px without a watermark. Skin and editing state are not transferred between pages; language preference is shared.
+Two to four independently selectable camera views and poses, normal proportions only, shared arm model, flat/shaded lighting, outer-layer thickness (0–6, default 0), background, outlines and shadows. The selectable two-, three- or four-panel layout exports square PNGs at 512/1024/2048 px without a watermark. Skin and editing state are not transferred between pages; language preference is shared.
 
 ## 画像・ページの共有 / Image & page sharing
 
@@ -89,7 +89,13 @@ python3 -m http.server 8000
 
 `http://localhost:8000/` を開いてください。ES modules を使用しているため、HTMLを直接ファイルとして開くのではなくローカルHTTPサーバーで起動します。
 
-## GitHub Pages
+## Cloudflare Workers（公開環境）
+
+公開URL: https://skintochibi.crocado.workers.dev/
+
+リポジトリのルートに `wrangler.jsonc` と `.assetsignore` を含めます。CloudflareのGit連携で本番ブランチ `main`、ビルドコマンドなし、デプロイコマンド `npx wrangler deploy` を使用します。Git連携が有効な場合、mainへのコミットで自動デプロイされます。
+
+## GitHub Pages（任意）
 
 1. GitHubで新規Publicリポジトリ `SkinToChibi` を作成（README等の初期生成は不要）。
 2. このフォルダ内のファイルをルートに配置して `main` へpush。

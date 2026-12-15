@@ -42,3 +42,6 @@ select[hidden]{display:none!important}.choice-buttons{display:flex;gap:5px;flex-
 
 /* Legal pages and shared footer links */
 .legal-main{max-width:860px}.legal-nav{display:flex;flex-wrap:wrap;gap:8px 20px;margin:0 0 18px;font-size:13px}.legal-nav a{color:var(--accent);text-underline-offset:3px}.footer-legal{font-weight:700}.legal-content{padding:clamp(18px,4vw,36px);line-height:1.85;margin-bottom:16px;overflow-wrap:anywhere}.legal-content h1{font-size:clamp(24px,4vw,34px);letter-spacing:-.5px}.legal-content h2{font-size:16px;margin:0 0 6px}.legal-content section{margin-top:24px}.legal-content p{color:inherit}.legal-content .legal-date{color:var(--muted);font-size:12px}.legal-content a{color:var(--accent)}[data-legal-lang][hidden]{display:none!important}
+
+/* Do not show the thickness hint when its editor control is disabled. */
+[data-i="thickHint"][hidden]{display:none!important}

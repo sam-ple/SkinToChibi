@@ -257,7 +257,7 @@ function proportions(c = {}) {
   const m = c.bodyType === "normal" ? BODY_TYPES.normal : BODY_TYPES.chibi;
   return {...m,height:m.head+m.body+m.leg};
 }
-const DEFAULTS = {bodyType:"chibi",arm:"classic",overlay:true,layer3d:true,thick:3,shade:"shaded",yaw:25,camPitch:10,size:67,x:50,y:83};
+const DEFAULTS = {bodyType:"chibi",arm:"classic",overlay:true,layer3d:true,thick:0,shade:"flat",yaw:25,camPitch:10,size:67,x:50,y:83};
 // Shared pose transforms for both proportions, including the original joint pivots.
 function partMatrices(c, p = {}, offsets = {}) {
   const m = proportions(c);
@@ -354,7 +354,7 @@ class SkinRig {
   buildMeshes() {
     const gl = this.gl, c = this.cfg, aw = c.arm === "slim" ? 3 : 4;
     const px = this.pixels, W = this.res || 64, R = W / 64, alphaAt = (x, y) => px[(y * W + x) * 4 + 3];
-    const T = (c.thick || 3) / 10;
+    const T = Math.max(0, Math.min(6, c.thick ?? DEFAULTS.thick)) / 10;
     // [サイズ, 1層目uv, 2層目uv, 2層目のふくらみ, 立体化しない面（他パーツに接する面）]
     // ふくらみは隣同士で変える。足は胴体（0.27）より小さく（0.20／0.21）して、腰の横で足と胴体の側面の間に 0.03 以上のすき間を作る
     const defs = {
@@ -372,8 +372,9 @@ class SkinRig {
       const out = [];
       pushBox(out, tex, tex, uv[0], uv[1]);
       if (c.overlay) {
-        if (c.layer3d) pushVoxelLayer(out, tex, ov[0], ov[1], alphaAt, T, [], R);
-        else pushBox(out, tex.map(s => s + inf * 2), tex, ov[0], ov[1]);
+        if (c.layer3d && T > 0) pushVoxelLayer(out, tex, ov[0], ov[1], alphaAt, T, [], R);
+        // Zero relief retains the outer texture. A tiny separation avoids depth fighting.
+        else pushBox(out, tex.map(s => s + (c.layer3d ? 0.02 : inf) * 2), tex, ov[0], ov[1]);
       }
       this.parts[name] = this.makeBuf(out);
       if (c.joints && /^(arm|leg)/.test(name)) {
