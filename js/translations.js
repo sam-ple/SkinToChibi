@@ -39,3 +39,6 @@ Object.assign(en,{thickHint:"0 removes relief while keeping the outer-layer text
 
 Object.assign(ja,{expandPreview:'拡大',collapsePreview:'縮小'});
 Object.assign(en,{expandPreview:'Enlarge',collapsePreview:'Shrink'});
+
+Object.assign(ja,{pinchHint:'2本指で広げる・縮めるとプレビューの大きさを切り替えられます。'});
+Object.assign(en,{pinchHint:'Spread or pinch two fingers to change the preview size.'});

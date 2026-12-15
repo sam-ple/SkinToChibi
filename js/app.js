@@ -204,4 +204,4 @@ mountShare({canvas:()=>makeExportCanvas(Number($('resolution').value)),lang:()=>
 const skinInputs=mountSkinInputs({normalize:normalizeSkin,apply:async normalized=>{skin=normalized.dataUrl;cfg.arm=$('arm').value;await update();},setBusy:value=>{loading=value;syncExportButtons();},status,t});
 mountChoices();translate();bg();syncExportButtons();if(!rig.failed)skinInputs.sample();
 
-mountMobilePreview(t);
+mountMobilePreview(t,{onPinchStart:()=>{drag=null;}});
