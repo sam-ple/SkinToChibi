@@ -1,6 +1,6 @@
 # SkinToChibi
 
-v0.0.24
+v0.0.25
 
 **Your Skin. Your Chibi.**  
 自分のスキンを、ミニキャラに。
@@ -52,6 +52,13 @@ Save and load your current pose as JSON (optional name, rotations, offsets and j
 作成したポーズは、[X (@96ru)](https://x.com/96ru) などで運営者に共有できます。公開プリセットへの採用は任意・個別確認となります。採用を希望する場合は、収録・改変・MITライセンスでの再配布を許可できる自作のポーズをご提供ください。クレジット掲載の希望もお知らせください。採用は保証されません。JSONの内容をテキストとして共有することもできます。
 
 To suggest a community preset, contact the maintainer via [X (@96ru)](https://x.com/96ru). Submit only poses you created and can permit to be included, adapted and redistributed under the MIT License; let us know if you want attribution. Inclusion is subject to review and is not guaranteed. You can share the JSON as text. There is no automatic submission or upload.
+
+## 利用規約・プライバシーポリシー / Terms & Privacy
+
+- [利用規約 / Terms of Use](https://skintochibi.crocado.workers.dev/terms.html)
+- [プライバシーポリシー / Privacy Policy](https://skintochibi.crocado.workers.dev/privacy.html)
+
+両ページは日本語・英語対応。外部サービス、権利、β版、ホスティングの通信情報、問い合わせについて記載。現時点の問い合わせ先はX。Minecraft利用ガイドラインの連絡手段要件との適合性、Cloudflare管理画面のログ・解析設定、外部サービスの保持期間は別途運営者による確認が必要です。
 
 ## 利用上の注意 / Usage notes
 
