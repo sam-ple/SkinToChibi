@@ -1,4 +1,5 @@
 import { mountMobilePreview } from './mobile-preview.js';
+import { mountCharacterPinch, scaleCamera } from './preview-pinch.js';
 import { mountSkinInputs } from './skin-input.js';
 import { mountShare } from './share.js';
 import { ja,en } from './translations.js';
@@ -204,4 +205,14 @@ mountShare({canvas:()=>makeExportCanvas(Number($('resolution').value)),lang:()=>
 const skinInputs=mountSkinInputs({normalize:normalizeSkin,apply:async normalized=>{skin=normalized.dataUrl;cfg.arm=$('arm').value;await update();},setBusy:value=>{loading=value;syncExportButtons();},status,t});
 mountChoices();translate();bg();syncExportButtons();if(!rig.failed)skinInputs.sample();
 
-mountMobilePreview(t,{onPinchStart:()=>{drag=null;}});
+mountMobilePreview();
+let pinchStart=null;
+mountCharacterPinch($('livePreviewStage'),{
+  onStart:()=>{drag=null;pinchStart={size:cfg.size,y:cfg.y};},
+  onScale:ratio=>{
+    if(!pinchStart)return;
+    const next=scaleCamera(pinchStart,ratio);
+    if(next.size===cfg.size&&next.y===cfg.y)return;
+    Object.assign(cfg,next);renderCamera();update();
+  }
+});

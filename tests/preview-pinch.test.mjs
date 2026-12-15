@@ -1,18 +1,31 @@
 import assert from 'node:assert/strict';
-import {createPreviewPinch} from '../js/preview-pinch.js';
+import {createPreviewPinch,scaleCamera,mountCharacterPinch} from '../js/preview-pinch.js';
 const events=[];
-const p=createPreviewPinch({onStart:()=>events.push('start'),onExpand:on=>events.push(on)});
+const p=createPreviewPinch({onStart:()=>events.push('start'),onScale:ratio=>events.push(ratio)});
 assert.equal(p.down(1,10,10),false);
 assert.equal(p.move(1,20,10),false);
 assert.equal(p.down(2,80,10),true);
-assert.equal(p.move(2,85,10),true); // ignore tiny movements
-assert.deepEqual(events,['start']);
-p.move(2,110,10);p.move(2,35,10); // one decision per gesture
-assert.deepEqual(events,['start',true]);
+assert.equal(p.move(2,110,10),true);
+p.move(2,50,10);p.move(2,80,10);
+assert.deepEqual(events,['start',1.5,.5,1]); // continuous and reversible
 assert.equal(p.end(2),true);assert.equal(p.move(1,0,10),true);assert.equal(p.end(1),true);
 assert.equal(p.down(3,0,0),false);p.down(4,80,0);p.move(4,40,0);
-assert.deepEqual(events,['start',true,'start',false]);p.end(3);p.end(4);
+assert.deepEqual(events,['start',1.5,.5,1,'start',.5]);p.end(3);p.end(4);
 p.down(5,0,0);p.down(6,80,0);p.down(7,100,0);p.move(6,120,0);p.end(7);p.move(6,140,0);
-assert.deepEqual(events,['start',true,'start',false,'start']);
+assert.deepEqual(events,['start',1.5,.5,1,'start',.5,'start']);
 p.reset();assert.equal(p.move(5,12,0),false);assert.equal(p.end(6),false);
-console.log('PASS pinch expansion, contraction, jitter threshold, multi-touch suppression and reset');
+assert.deepEqual(scaleCamera({size:65,y:82.5},2),{size:130,y:115});
+assert.deepEqual(scaleCamera({size:65,y:82.5},.5),{size:33,y:66.5});
+assert.deepEqual(scaleCamera({size:65,y:82.5},100),{size:140,y:120});
+assert.deepEqual(scaleCamera({size:65,y:82.5},0),{size:15,y:57.5});
+assert.deepEqual(scaleCamera({size:20,y:170},100),{size:140,y:170});
+assert.deepEqual(scaleCamera({size:100,y:0},0),{size:15,y:0});
+const stage={events:{},addEventListener(type,fn,opts){assert.equal(opts.capture,true);this.events[type]=fn;}};
+let start=0,scale=0;mountCharacterPinch(stage,{onStart:()=>start++,onScale:v=>scale=v});
+const e=(type,id,x,y,pointerType='touch')=>{const ev={pointerId:id,clientX:x,clientY:y,pointerType,cancelable:true,preventDefault(){this.prevented=true;},stopPropagation(){this.stopped=true;}};stage.events[type](ev);return ev;};
+assert.equal(e('pointerdown',1,0,0,'mouse').stopped,undefined);
+assert.equal(e('pointerdown',2,0,0).stopped,undefined);assert.ok(e('pointerdown',3,60,0).stopped);assert.equal(start,1);
+assert.ok(e('pointermove',3,90,0).prevented);assert.equal(scale,1.5);
+assert.ok(e('pointerup',2,0,0).stopped);assert.ok(e('pointermove',3,120,0).stopped);assert.equal(scale,1.5);assert.ok(e('pointercancel',3,120,0).stopped);
+assert.equal(e('pointerdown',4,0,0).stopped,undefined);e('pointerup',4,0,0);
+console.log('PASS continuous pinch, center preservation and camera bounds, touch event suppression and reset');

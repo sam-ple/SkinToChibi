@@ -37,8 +37,6 @@ Object.assign(en,{termsLink:'Terms of Use',privacyLink:'Privacy Policy'});
 Object.assign(ja,{thickHint:"0で凹凸なし。2層目の模様は残ります。"});
 Object.assign(en,{thickHint:"0 removes relief while keeping the outer-layer texture."});
 
-Object.assign(ja,{expandPreview:'拡大',collapsePreview:'縮小'});
-Object.assign(en,{expandPreview:'Enlarge',collapsePreview:'Shrink'});
 
-Object.assign(ja,{pinchHint:'2本指で広げる・縮めるとプレビューの大きさを切り替えられます。'});
-Object.assign(en,{pinchHint:'Spread or pinch two fingers to change the preview size.'});
+Object.assign(ja,{pinchHint:'2本指で広げる・縮めるとキャラクターの拡大率を調整できます。保存・コピーにも反映されます。'});
+Object.assign(en,{pinchHint:'Spread or pinch two fingers to resize the character. This also changes the exported image composition.'});
