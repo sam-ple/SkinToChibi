@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { SITE,shareText,intentURL } from '../js/share.js';
 for(const lang of ['ja','en'])for(const page of ['', 'showcase.html']){
- const u=new URL(intentURL(lang,SITE+page));assert.equal(u.hostname,'twitter.com');assert.equal(u.pathname,'/intent/tweet');const expected=(lang==='ja'?'SkinToChibiで作成しました！':'Made with SkinToChibi!')+'\n'+SITE+page+'\n\n#SkinToChibi';assert.equal(u.searchParams.get('text'),expected);assert.equal(shareText(lang,SITE+page),expected);assert.equal(u.searchParams.has('url'),false);
+ const u=new URL(intentURL(lang,SITE+page));assert.equal(u.hostname,'twitter.com');assert.equal(u.pathname,'/intent/tweet');const expected=(lang==='ja'?(page?'SkinToChibi(β版)のスキン紹介画像で作成しました！':'SkinToChibi(β版)のキャラクター作成で作成しました！'):(page?'Made with SkinToChibi (Beta) – Skin Showcase!':'Made with SkinToChibi (Beta) – Character Maker!'))+'\n'+SITE+page+'\n\n#SkinToChibi';assert.equal(u.searchParams.get('text'),expected);assert.equal(shareText(lang,SITE+page),expected);assert.equal(u.searchParams.has('url'),false);
 }
 console.log('PASS localized X intent text and per-page URL');
 

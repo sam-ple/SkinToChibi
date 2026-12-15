@@ -1,7 +1,11 @@
 // No app-side upload. Explicit user actions only.
 import { ja,en } from './translations.js';
 export const SITE='https://skintochibi.crocado.workers.dev/';
-export function shareText(lang,url=SITE){return (lang==='ja'?'SkinToChibiで作成しました！':'Made with SkinToChibi!')+'\n'+url+'\n\n#SkinToChibi';}
+export function shareText(lang,url=SITE){
+ const showcase=new URL(url,SITE).pathname.endsWith('/showcase.html');
+ const text=lang==='ja'?(showcase?'SkinToChibi(β版)のスキン紹介画像で作成しました！':'SkinToChibi(β版)のキャラクター作成で作成しました！'):(showcase?'Made with SkinToChibi (Beta) – Skin Showcase!':'Made with SkinToChibi (Beta) – Character Maker!');
+ return text+'\n'+url+'\n\n#SkinToChibi';
+}
 // Include the URL in text to preserve its position before the hashtag.
 export function intentURL(lang,url){return 'https://twitter.com/intent/tweet?'+new URLSearchParams({text:shareText(lang,url)});}
 function canvasFile(canvas){const data=atob(canvas.toDataURL('image/png').split(',')[1]);return new File([Uint8Array.from(data,c=>c.charCodeAt(0))],`SkinToChibi-${canvas.width}.png`,{type:'image/png'});}

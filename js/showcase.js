@@ -73,4 +73,4 @@ mountShare({canvas:()=>preview,lang:()=>lang,status,page:'showcase.html',canExpo
 const skinInputs=mountSkinInputs({normalize:normalizeSkin,apply:normalized=>{skin=normalized.dataUrl;valid=false;dirty=true;},setBusy:value=>{loading=value;if(!value&&(dirty||!valid)&&skin)schedule();else syncButtons();},status,t});
 translate();syncButtons();if(rig.failed)status('webgl');else skinInputs.sample();
 
-mountMobilePreview();
+mountMobilePreview(t);
