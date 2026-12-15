@@ -1,10 +1,11 @@
+import { OUTLINE_LIMITS } from './outline.js';
 // Persist only explicitly selected editing values, never source images, IDs or filenames.
 import { base,zeroOffsets,defaultJoints,parts,presets } from './presets.js';
 import { parsePose,serializePose } from './pose-file.js';
 import { VIEW_PRESETS } from './pose-tools.js';
 import { freshCuts } from './showcase-layout.js';
 export const SETTINGS_KEYS={editor:'stc-editor-settings-v1',showcase:'stc-showcase-settings-v1'};
-const ranges={yaw:[-180,180],camPitch:[-90,90],size:[15,140],x:[0,100],y:[0,170],thick:[0,6],outerWidth:[0,10],innerWidth:[0,10],dropOpacity:[0,100],dropDistance:[0,20],dropBlur:[0,20],groundOpacity:[0,100]};
+const ranges={yaw:[-180,180],camPitch:[-90,90],size:[15,140],x:[0,100],y:[0,170],thick:[0,6],outerWidth:[0,OUTLINE_LIMITS.outer],innerWidth:[0,OUTLINE_LIMITS.inner],dropOpacity:[0,100],dropDistance:[0,20],dropBlur:[0,20],groundOpacity:[0,100]};
 const enums={arm:['classic','slim'],shade:['flat','shaded'],bodyType:['chibi','normal'],outerColor:['#ffffff','#000000','#808080'],innerColor:['#ffffff','#000000','#808080'],dropDirection:['upLeft','upRight','downLeft','downRight'],resolution:[512,1024,2048],count:[2,3,4],background:['transparent','solid','circle'],previewShape:['square','circle'],selected:parts};
 function cleanValue(key,value,fallback){
  if(enums[key])return enums[key].includes(value)?value:fallback;

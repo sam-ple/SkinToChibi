@@ -1,6 +1,8 @@
 // SkinToChibi: screen-space silhouette and visible body-part contours.
 // Distances are in output pixels. A two-pass chamfer transform approximates
 // Euclidean distance (horizontal/vertical = 1; diagonal = sqrt(2)).
+export const OUTLINE_LIMITS=Object.freeze({outer:30,inner:10});
+
 function distances(seeds, w, h) {
   const d = new Float32Array(w*h);
   for (let i=0;i<d.length;i++) d[i]=seeds[i]?0:1e6;

@@ -6,15 +6,16 @@ const values=new Map(),storage={getItem:k=>values.get(k)??null,setItem:(k,v)=>va
 const d={cfg:{arm:'classic',size:65,thick:0,overlay:true,outerWidth:0},ui:{resolution:1024,background:'transparent',bgColor:'#d9f1e9',previewShape:'square',copyTrim:false}};
 const e=createSettingsStore('editor',d,storage);
 const p=makePreset('wave');
-const snapshot={cfg:{...d.cfg,arm:'slim',size:90,thick:5,outerWidth:6,skin:'private'},ui:{...d.ui,resolution:2048,copyTrim:true,bgColor:'#AA22CC'},editPose:{...p,name:'private name'},expanded:true,username:'private ID',skin:'private image'};
+const snapshot={cfg:{...d.cfg,arm:'slim',size:90,thick:5,outerWidth:30,skin:'private'},ui:{...d.ui,resolution:2048,copyTrim:true,bgColor:'#AA22CC'},editPose:{...p,name:'private name'},expanded:true,username:'private ID',skin:'private image'};
 assert.equal(e.save(snapshot),true);
 const restored=createSettingsStore('editor',d,storage).read();
-assert.equal(restored.cfg.arm,'slim');assert.equal(restored.cfg.size,90);assert.equal(restored.ui.resolution,2048);assert.equal(restored.ui.bgColor,'#aa22cc');assert.equal(restored.ui.copyTrim,true);assert.equal(restored.expanded,true);assert.deepEqual(restored.editPose,p);assert.doesNotMatch(values.get(SETTINGS_KEYS.editor),/private|username|skin/);
+assert.equal(restored.cfg.arm,'slim');assert.equal(restored.cfg.outerWidth,30);assert.equal(restored.cfg.size,90);assert.equal(restored.ui.resolution,2048);assert.equal(restored.ui.bgColor,'#aa22cc');assert.equal(restored.ui.copyTrim,true);assert.equal(restored.expanded,true);assert.deepEqual(restored.editPose,p);assert.doesNotMatch(values.get(SETTINGS_KEYS.editor),/private|username|skin/);
 const sd={cfg:{outerWidth:6,dropShadow:true},state:{arm:'classic',shade:'flat',thick:0,resolution:1024,count:4,bgColor:'#cfe7f2',cuts:freshCuts()}};
 const sc=createSettingsStore('showcase',sd,storage);const cuts=freshCuts();cuts[3]={view:'viewTop',pose:'wave'};
-sc.save({state:{...sd.state,count:2,cuts},cfg:{outerWidth:8,dropShadow:false},expanded:true});assert.equal(sc.read().state.count,2);assert.deepEqual(sc.read().state.cuts[3],cuts[3]);assert.equal(e.read().cfg.size,90);
+sc.save({state:{...sd.state,count:2,cuts},cfg:{outerWidth:25,dropShadow:false},expanded:true});assert.equal(sc.read().state.count,2);assert.equal(sc.read().cfg.outerWidth,25);assert.deepEqual(sc.read().state.cuts[3],cuts[3]);assert.equal(e.read().cfg.size,90);
 // Invalid values, missing pose, version mismatch, and blocked storage all fall back safely.
 values.set(SETTINGS_KEYS.editor,JSON.stringify({version:1,cfg:{arm:'bad',size:999,thick:-1,overlay:'false',outerWidth:7},ui:{resolution:'2048',bgColor:'bad'},editPose:{}}));assert.deepEqual(e.read().cfg,{...d.cfg,outerWidth:7});assert.deepEqual(e.read().ui,d.ui);
+values.set(SETTINGS_KEYS.editor,JSON.stringify({version:1,cfg:{outerWidth:31}}));assert.equal(e.read().cfg.outerWidth,0);
 values.set(SETTINGS_KEYS.editor,'{"version":99}');assert.deepEqual(e.read().cfg,d.cfg);values.set(SETTINGS_KEYS.editor,'bad json');assert.deepEqual(e.read().cfg,d.cfg);
 e.clear();assert.equal(values.has(SETTINGS_KEYS.editor),false);assert.equal(sc.read().state.count,2);
 const blocked=createSettingsStore('editor',d,{getItem(){throw Error()},setItem(){throw Error()},removeItem(){throw Error()}});assert.deepEqual(blocked.read().cfg,d.cfg);assert.equal(blocked.save(snapshot),false);assert.equal(blocked.clear(),false);

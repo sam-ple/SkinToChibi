@@ -1,3 +1,4 @@
+import { OUTLINE_LIMITS } from './outline.js';
 import { SHADOW_DEFAULTS, SHADOW_PRESETS, activeShadowPreset } from './shadow.js';
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -16,7 +17,7 @@ function renderOutline(){
       b.dataset.color=color;b.setAttribute('aria-pressed',String(cfg[key]===color));b.classList.toggle('active',cfg[key]===color);
       const dot=document.createElement('span');dot.className='outline-dot';dot.style.backgroundColor=color;dot.setAttribute('aria-hidden','true');b.append(dot,document.createTextNode(t(name)));colors.append(b);
     }
-    section.append(colors);range(section,t('lineWidth'),0,10,cfg[kind+'Width'],1,v=>{cfg[kind+'Width']=v;update()});host.append(section);
+    section.append(colors);range(section,t('lineWidth'),0,OUTLINE_LIMITS[kind],cfg[kind+'Width'],1,v=>{cfg[kind+'Width']=v;update()});host.append(section);
   }
 }
 function renderShadows(){
