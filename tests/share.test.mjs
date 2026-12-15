@@ -4,3 +4,19 @@ for(const lang of ['ja','en'])for(const page of ['', 'showcase.html']){
  const u=new URL(intentURL(lang,SITE+page));assert.equal(u.hostname,'twitter.com');assert.equal(u.pathname,'/intent/tweet');assert.equal(u.searchParams.get('text'),shareText(lang));assert.equal(u.searchParams.get('url'),SITE+page);assert(shareText(lang).includes('#SkinToChibi'));
 }
 console.log('PASS localized X intent text and per-page URL');
+
+// Verify explicit fallback controls and localized labels on both pages.
+import { readFileSync } from 'node:fs';
+import { ja,en } from '../js/translations.js';
+for(const page of ['index.html','showcase.html']){
+ const html=readFileSync(new URL('../'+page,import.meta.url),'utf8');
+ for(const id of ['xShareDialog','closeXShare','xCopyImage','xSaveImage','xCompose','xShareStatus','shareX','shareImage']){
+  assert.equal([...html.matchAll(new RegExp('id="'+id+'"','g'))].length,1,page+': '+id);
+ }
+ assert.match(html,/data-i="beta"/);
+ const dialog=html.match(/<dialog id="xShareDialog"[\s\S]*?<\/dialog>/)[0];
+ for(const [,key] of dialog.matchAll(/data-i="([^"]+)"/g)){
+  assert.equal(typeof ja[key],'string');assert.equal(typeof en[key],'string');
+ }
+}
+console.log('PASS X share dialog IDs, beta indicators and bilingual labels');

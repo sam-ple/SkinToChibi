@@ -1,13 +1,13 @@
 # SkinToChibi
 
-v0.0.22
+v0.0.23
 
 **Your Skin. Your Chibi.**  
 自分のスキンを、ミニキャラに。
 
 Minecraftスキンから2.4頭身の3Dミニキャラ画像や通常の4頭身のキャラクター画像を作る、無料・広告なし・ログイン不要・透かしなしのブラウザツールです。プロフィール画像やYouTubeのサムネイル素材などに利用できます。
 
-## 機能
+## 機能（β版）
 - 64×64 / 64×32 / 128×128 / 128×64 PNGスキンの読み込み、腕モデル（ワイド・スリム）の手動切替、初期値ワイド
 - 2.4頭身（初期値）・通常4頭身の切替、頭・胴体・左右の腕と脚をそれぞれ3軸で回転・位置調整（詳細設定）
 - 60種類のポーズプリセット（実験版）、オプションの肘・膝の関節（0～135°）、ポーズの左右反転、6種類の視点プリセット、視点・ズーム・配置調整（クリックでモデル中心を移動、ドラッグで回転、スクロールで拡大縮小、位置リセット）
@@ -35,12 +35,12 @@ Two to four independently selectable camera views and poses, normal proportions 
 
 ## 画像・ページの共有 / Image & page sharing
 
-- 画像をシェア：対応端末の共有メニューに現在のPNGと投稿文・ページURLを渡します。Xが選べるか、文章と画像が両方渡るかは端末・アプリに依存します。実際の投稿は利用者が確認します。
-- PNG保存＋Xで投稿：現在のPNGを保存し、投稿文・ページURL入りのX投稿画面を開きます。画像は手動で添付してください。
+- 端末の共有メニュー：対応端末の共有メニューに現在のPNGと投稿文・ページURLを渡します。Xが選べるか、文章と画像が両方渡るかは端末・アプリに依存します。実際の投稿は利用者が確認します。
+- Xに画像付きで投稿：専用ダイアログで現在のPNGをコピーまたは保存してから、投稿文・ページURL入りのX投稿画面を開きます。画像は貼り付け（対応環境）または保存ファイルの手動添付が必要です。
 - ページ下部にページをXで共有・URLコピー。画像・スキンは本ツールからサーバーへ送信しません。画像共有は選択した共有先へ渡す操作です。
 - 各ページの固定OGP（1200×630 PNG）、Xカード、canonical、faviconを追加。OGPは既存のサンプルスキンによる説明用イラストであり、実際の描画結果のスクリーンショットではありません。
 
-Share the current PNG with the device share menu when supported, or save the PNG and open X with a prefilled caption and page URL. Manually attach the PNG in X when necessary. No server-side upload or X API integration. Each page has a static social preview and canonical URL.
+Share the current PNG with the device share menu when supported, or copy/save the PNG in the X sharing dialog and open X with a prefilled caption and page URL. Paste or manually attach the PNG in X. No server-side upload or X API integration. Each page has a static social preview and canonical URL.
 
 ## ポーズの保存・共有 / Pose exchange
 
