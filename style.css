@@ -45,3 +45,34 @@ select[hidden]{display:none!important}.choice-buttons{display:flex;gap:5px;flex-
 
 /* Do not show the thickness hint when its editor control is disabled. */
 [data-i="thickHint"][hidden]{display:none!important}
+
+/* Mobile live preview: native document scroll, a compact sticky stage, and
+   the original export buttons. Desktop and short landscape screens retain
+   the original layout. svh avoids size changes as Safari's toolbar moves. */
+.mobile-preview-expand,.mobile-output{display:none}
+@media (max-width:780px) and (min-height:480px){
+  .workspace{grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
+  .preview-card{display:contents;position:static}
+  .preview-live,.preview-tools{min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px}
+  .preview-live{position:sticky;top:0;z-index:10;box-shadow:0 4px 12px #273d3612;padding:8px 10px}
+  .preview-live .section-heading{margin-bottom:6px;gap:4px;flex-wrap:wrap}
+  .preview-live .section-heading h2{font-size:13px}
+  .preview-live .preview-actions{gap:4px}
+  .preview-live .preview-actions button,.preview-live .mobile-preview-expand{font-size:12px;min-height:34px;padding:5px 7px}
+  .preview-live .stage-wrap,.preview-live .showcase-stage-wrap{width:min(100%,30vh);width:min(100%,30svh);margin:0 auto;max-height:none}
+  .preview-live.preview-expanded .stage-wrap,.preview-live.preview-expanded .showcase-stage-wrap{width:min(100%,65vh);width:min(100%,65svh)}
+  .mobile-preview-expand{display:inline-block}
+  .mobile-output{display:block;margin-top:6px}
+  .mobile-output .export-buttons{display:flex;gap:6px}
+  .mobile-output .export-buttons button{min-height:40px;padding:5px 8px}
+  .mobile-output #status{min-height:0;margin:4px 0 0;font-size:11px;line-height:1.35;max-height:3em;overflow:auto}
+  .mobile-output #status:empty{display:none}
+  .preview-tools .preview-meta{margin:0 0 12px}
+  .preview-tools .export{align-items:stretch}
+  .controls input,.controls select,.controls button,.preview-tools button,.preview-tools select{scroll-margin-top:calc(30svh + 112px)}
+  .controls input[type=text],.controls input[type=number]{font-size:16px}
+}
+@media (max-width:780px) and (min-height:480px) and (max-height:600px){
+  .preview-live .stage-wrap,.preview-live .showcase-stage-wrap{width:min(100%,25vh);width:min(100%,25svh)}
+  .preview-live.preview-expanded .stage-wrap,.preview-live.preview-expanded .showcase-stage-wrap{width:min(100%,58vh);width:min(100%,58svh)}
+}

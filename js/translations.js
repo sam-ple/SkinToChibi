@@ -36,3 +36,6 @@ Object.assign(en,{termsLink:'Terms of Use',privacyLink:'Privacy Policy'});
 
 Object.assign(ja,{thickHint:"0で凹凸なし。2層目の模様は残ります。"});
 Object.assign(en,{thickHint:"0 removes relief while keeping the outer-layer texture."});
+
+Object.assign(ja,{expandPreview:'拡大',collapsePreview:'縮小'});
+Object.assign(en,{expandPreview:'Enlarge',collapsePreview:'Shrink'});

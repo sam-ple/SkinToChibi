@@ -1,3 +1,4 @@
+import { mountMobilePreview } from './mobile-preview.js';
 import { mountSkinInputs } from './skin-input.js';
 import { mountShare } from './share.js';
 import { normalizeSkin, SkinRig } from './renderer.js';
@@ -71,3 +72,5 @@ $('copyImage').addEventListener('click',async()=>{if($('copyImage').disabled)ret
 mountShare({canvas:()=>preview,lang:()=>lang,status,page:'showcase.html',canExport:()=>!$('download').disabled});
 const skinInputs=mountSkinInputs({normalize:normalizeSkin,apply:normalized=>{skin=normalized.dataUrl;valid=false;dirty=true;},setBusy:value=>{loading=value;if(!value&&(dirty||!valid)&&skin)schedule();else syncButtons();},status,t});
 translate();syncButtons();if(rig.failed)status('webgl');else skinInputs.sample();
+
+mountMobilePreview(t);

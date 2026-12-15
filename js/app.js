@@ -1,3 +1,4 @@
+import { mountMobilePreview } from './mobile-preview.js';
 import { mountSkinInputs } from './skin-input.js';
 import { mountShare } from './share.js';
 import { ja,en } from './translations.js';
@@ -202,3 +203,5 @@ $('copyImage').addEventListener('click',async()=>{
 mountShare({canvas:()=>makeExportCanvas(Number($('resolution').value)),lang:()=>lang,status,canExport});
 const skinInputs=mountSkinInputs({normalize:normalizeSkin,apply:async normalized=>{skin=normalized.dataUrl;cfg.arm=$('arm').value;await update();},setBusy:value=>{loading=value;syncExportButtons();},status,t});
 mountChoices();translate();bg();syncExportButtons();if(!rig.failed)skinInputs.sample();
+
+mountMobilePreview(t);
