@@ -81,3 +81,15 @@ select[hidden]{display:none!important}.choice-buttons{display:flex;gap:5px;flex-
   .preview-live .stage-wrap,.preview-live .showcase-stage-wrap{width:min(100%,25vh);width:min(100%,25svh)}
   .preview-live.preview-expanded .stage-wrap,.preview-live.preview-expanded .showcase-stage-wrap{width:min(100%,58vh,calc(100vh - 250px));width:min(100%,58svh,calc(100svh - 250px))}
 }
+
+/* One image-only native save/share action on narrow screens; desktop is unchanged. */
+.mobile-save-label{display:none}
+.settings-panel p{line-height:1.65;margin:0 0 12px}
+.settings-panel button{width:100%;min-height:40px}
+@media(max-width:780px){
+  .desktop-save-label{display:none}
+  .mobile-save-label{display:inline}
+  #shareImage{display:none!important}
+  .share-actions,.mobile-output .share-actions{grid-template-columns:minmax(0,1fr)}
+  .share-actions #shareX{width:100%}
+}

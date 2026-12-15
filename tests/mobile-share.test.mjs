@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {mobileSave,isMobileOutput} from '../js/share.js';
+const canvas={width:512,toDataURL:()=> 'data:image/png;base64,iVBORw0KGgo='};
+const events=[];let shared,downloaded;
+Object.defineProperty(globalThis,'navigator',{configurable:true,value:{canShare:o=>o.files[0] instanceof File,share:async o=>{shared=o;}}});
+const status=s=>events.push(s);
+assert.equal(await mobileSave(canvas,status),'shared');assert.equal(shared.files[0].type,'image/png');assert.equal(shared.files[0].name,'SkinToChibi-512.png');assert.deepEqual(Object.keys(shared),['files']);assert.deepEqual(events,['saveShareDone']);
+navigator.share=async()=>{throw new DOMException('Cancelled','AbortError');};assert.equal(await mobileSave(canvas,status),'cancelled');assert.equal(events.length,1);
+navigator.share=async()=>{throw new Error('not allowed');};assert.equal(await mobileSave(canvas,status),'failed');assert.equal(events.at(-1),'saveShareFail');
+navigator.canShare=()=>false;globalThis.document={createElement:()=>({click(){downloaded=this.download;}})};const oldTimeout=globalThis.setTimeout;globalThis.setTimeout=f=>f();assert.equal(await mobileSave(canvas,status,'test.png'),'downloaded');globalThis.setTimeout=oldTimeout;assert.equal(downloaded,'test.png');assert.equal(events.at(-1),'saveShareFallback');
+globalThis.window={matchMedia:q=>({matches:q==='(max-width: 780px)'})};assert.equal(isMobileOutput(),true);
+console.log('PASS image-only sharing, cancel, rejection, unsupported download and mobile breakpoint');

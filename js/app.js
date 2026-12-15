@@ -1,3 +1,5 @@
+import { createSettingsStore } from './settings.js';
+import { mobileSave, isMobileOutput } from './share.js';
 import { mountMobilePreview } from './mobile-preview.js';
 import { mountCharacterPinch, scaleCamera } from './preview-pinch.js';
 import { mountSkinInputs } from './skin-input.js';
@@ -19,10 +21,19 @@ let joints=defaultJoints();
 let pose=base(), selected='head', skin=null, loading=false;
 const camera={yaw:25,camPitch:10,size:65,x:50,y:82.5};
 let cfg={...camera,...SHADOW_DEFAULTS,bodyType:'chibi',arm:'classic',overlay:true,layer3d:true,thick:0,shade:'flat',outerWidth:0,innerWidth:0,outerColor:'#ffffff',innerColor:'#808080',joints:false,elbowR:0,elbowL:0,kneeR:0,kneeL:0};
+const defaultCfg={...cfg};
+// Joint values are stored once, in the validated pose record.
+for(const k of ['joints','elbowR','elbowL','kneeR','kneeL'])delete defaultCfg[k];
+const defaults={cfg:defaultCfg,ui:{resolution:1024,background:'transparent',bgColor:'#d9f1e9',previewShape:'square',copyTrim:false}};
+const settings=createSettingsStore('editor',defaults);
+const restored=settings.read();let expanded=restored.expanded;
+Object.assign(cfg,restored.cfg);({pose,offsets,joints}=restored.editPose);
+function applyUI(ui){for(const k of ['resolution','background','bgColor','previewShape'])$(k).value=String(ui[k]);$('copyTrim').checked=ui.copyTrim;for(const k of ['arm','shade','bodyType'])$(k).value=cfg[k];for(const k of ['overlay','layer3d'])$(k).checked=cfg[k];$('layer3d').disabled=!cfg.overlay;}
+function saveSettings(){settings.save({cfg,expanded,editPose:{pose,offsets,joints},ui:{resolution:Number($('resolution').value),background:$('background').value,bgColor:$('bgColor').value,previewShape:$('previewShape').value,copyTrim:$('copyTrim').checked}});}
 const rig=new SkinRig($('stage'));
 function applyJointCfg(){Object.assign(cfg,{joints:joints.enabled,elbowR:joints.elbowR,elbowL:joints.elbowL,kneeR:joints.kneeR,kneeL:joints.kneeL});}
 function status(key){$('status').textContent=key?t(key):'';}
-function update(){applyJointCfg();rig.pose(pose,offsets,false);return rig.set(cfg,skin);}
+function update(){saveSettings();applyJointCfg();rig.pose(pose,offsets,false);return rig.set(cfg,skin);}
 function btn(text,fn){let b=document.createElement('button');b.type='button';b.textContent=text;b.addEventListener('click',fn);return b;}
 // Present short, mutually exclusive choices as always-visible buttons.
 const choiceGroups=new Map();
@@ -56,10 +67,10 @@ function renderPose(){
   for(const p of parts){const b=btn(t(p),()=>{selected=p;renderPose()});b.classList.toggle('active',selected===p);b.setAttribute('aria-pressed',selected===p);tabs.append(b)}
   const host=$('poseControls');host.replaceChildren();
   const title=document.createElement('div');title.className='control-title';title.textContent=t('rotation');host.append(title);
-  ['pitch','yaw','roll'].forEach((axis,i)=>range(host,t(axis),-180,180,pose[selected][i],1,v=>{pose[selected][i]=v;rig.pose(pose,offsets)}));
+  ['pitch','yaw','roll'].forEach((axis,i)=>range(host,t(axis),-180,180,pose[selected][i],1,v=>{pose[selected][i]=v;rig.pose(pose,offsets);saveSettings()}));
   const details=document.createElement('details');details.className='position-details';details.open=positionOpen;details.addEventListener('toggle',()=>{positionOpen=details.open});
   const summary=document.createElement('summary');summary.textContent=t('translation');details.append(summary);
-  ['moveX','moveY','moveZ'].forEach((axis,i)=>range(details,t(axis),-12,12,offsets[selected][i],.1,v=>{offsets[selected][i]=v;rig.pose(pose,offsets)}));
+  ['moveX','moveY','moveZ'].forEach((axis,i)=>range(details,t(axis),-12,12,offsets[selected][i],.1,v=>{offsets[selected][i]=v;rig.pose(pose,offsets);saveSettings()}));
   const hint=document.createElement('small');hint.textContent=t('moveHint');details.append(hint);host.append(details);
   const jTitle=document.createElement('div');jTitle.className='control-title';jTitle.textContent=t('joints');host.append(jTitle);
   const line=document.createElement('label');line.className='line';
@@ -74,7 +85,7 @@ function renderPose(){
   const jHint=document.createElement('small');jHint.textContent=t('jointHint');jWrap.append(jHint);
   const jReset=btn(t('resetJoints'),()=>{joints=defaultJoints();applyJointCfg();update();renderPose();});jReset.className='quiet part-reset';jWrap.append(jReset);
   host.append(jWrap);
-  const reset=btn(t('resetPart'),()=>{pose[selected]=base()[selected];offsets[selected]=[0,0,0];renderPose();rig.pose(pose,offsets)});reset.className='quiet part-reset';host.append(reset);
+  const reset=btn(t('resetPart'),()=>{pose[selected]=base()[selected];offsets[selected]=[0,0,0];renderPose();rig.pose(pose,offsets);saveSettings()});reset.className='quiet part-reset';host.append(reset);
 }
 function syncViewButtons(){
   const active=activeView(cfg);
@@ -153,11 +164,12 @@ const favorites=['#ffffff','#222222','#d9f1e9','#b8d8ed','#f3c7d8','#d7c8ec','#f
 const grays=Array.from({length:12},(_,i)=>{const v=Math.round(245-i*225/11).toString(16).padStart(2,'0');return `#${v}${v}${v}`});
 const colors=[...favorites,...grays,...[90,76,61,46,30].flatMap(l=>Array.from({length:12},(_,i)=>hslHex(i*30,72,l)))];
 for(const c of colors){const b=btn('',()=>{enableColor();$('bgColor').value=c;bg()});b.className='swatch';b.style.backgroundColor=c;b.dataset.color=c;b.title=c;b.setAttribute('aria-label',c);$('palette').append(b)}
-function bg(){syncChoices('background');const mode=$('background').value;$('copyTrimRow').hidden=mode!=='transparent';$('copyTrim').disabled=mode!=='transparent';const stage=$('stage').parentElement;const color=$('bgColor').value;stage.style.setProperty('--bg',mode==='transparent'?'transparent':color);stage.style.setProperty('--bg-radius',mode==='circle'?'50%':'0');$('colorValue').textContent=color;for(const b of $('palette').children)b.setAttribute('aria-pressed',String(mode!=='transparent'&&b.dataset.color===color));}
+function bg(){syncChoices('background');const mode=$('background').value;$('copyTrimRow').hidden=mode!=='transparent';$('copyTrim').disabled=mode!=='transparent';const stage=$('stage').parentElement;const color=$('bgColor').value;stage.style.setProperty('--bg',mode==='transparent'?'transparent':color);stage.style.setProperty('--bg-radius',mode==='circle'?'50%':'0');$('colorValue').textContent=color;for(const b of $('palette').children)b.setAttribute('aria-pressed',String(mode!=='transparent'&&b.dataset.color===color));saveSettings();}
 function enableColor(){if($('background').value==='transparent')$('background').value='solid';}
 $('background').addEventListener('change',bg);$('bgColor').addEventListener('input',()=>{enableColor();bg()});
 function previewShape(){const circle=$('previewShape').value==='circle';$('stage').parentElement.classList.toggle('circle-preview',circle);$('previewShape').title=circle?t('previewOnly'):'';document.querySelector('.preview-meta span:last-child').textContent=circle?t('previewOnly'):'1:1';}
-$('previewShape').addEventListener('change',previewShape);
+$('previewShape').addEventListener('change',()=>{previewShape();saveSettings()});
+for(const k of ['resolution','copyTrim'])$(k).addEventListener('change',saveSettings);
 const stage=$('stage');
 function moveCenter(x,y){cfg.x=clamp(Math.round(x),0,100);cfg.y=clamp(Math.round((y+cfg.size/2)*2)/2,0,170);renderCamera();update();}
 $('resetPosition').addEventListener('click',()=>moveCenter(50,50));
@@ -185,7 +197,7 @@ function makePNG(n,trim=false){return new Promise((resolve,reject)=>{const out=m
 function canExport(){return Boolean(skin&&!loading&&!exporting&&!rig.failed)}
 $('download').addEventListener('click',async()=>{
   if(!canExport())return;const n=Number($('resolution').value);exporting=true;syncExportButtons();
-  try{const blob=await makePNG(n);const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`SkinToChibi-${n}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);status('saved')}
+  try{if(isMobileOutput()){await mobileSave(makeExportCanvas(n),status);return;}const blob=await makePNG(n);const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`SkinToChibi-${n}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);status('saved')}
   catch(e){status('exportFail')}finally{exporting=false;syncExportButtons()}
 });
 $('copyImage').addEventListener('click',async()=>{
@@ -203,9 +215,12 @@ $('copyImage').addEventListener('click',async()=>{
 });
 mountShare({canvas:()=>makeExportCanvas(Number($('resolution').value)),lang:()=>lang,status,canExport});
 const skinInputs=mountSkinInputs({normalize:normalizeSkin,apply:async normalized=>{skin=normalized.dataUrl;cfg.arm=$('arm').value;await update();},setBusy:value=>{loading=value;syncExportButtons();},status,t});
-mountChoices();translate();bg();syncExportButtons();if(!rig.failed)skinInputs.sample();
-
-mountMobilePreview(t);
+applyUI(restored.ui);mountChoices();translate();bg();syncExportButtons();if(!rig.failed)skinInputs.sample();
+const mobilePreview=mountMobilePreview(t,{initial:expanded,onChange:value=>{expanded=value;saveSettings();}});
+$('resetSettings').addEventListener('click',()=>{
+ if(!window.confirm(t('resetSettingsConfirm')))return;
+ settings.clear();Object.assign(cfg,defaultCfg);pose=base();offsets=zeroOffsets();joints=defaultJoints();selected='head';positionOpen=false;importedPoseName='';poseFileTicket++;poseFileStatus('');expanded=false;mobilePreview?.setExpanded(false);applyUI(defaults.ui);translate();bg();update();
+});
 let pinchStart=null;
 mountCharacterPinch($('livePreviewStage'),{
   onStart:()=>{drag=null;pinchStart={size:cfg.size,y:cfg.y};},
