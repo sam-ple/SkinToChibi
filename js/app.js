@@ -1,3 +1,4 @@
+import { mountShare } from './share.js';
 import { ja,en } from './translations.js';
 import { serializePose, parsePose, MAX_POSE_BYTES, poseFilename } from './pose-file.js';
 import { trimTransparentCanvas } from './trim.js';
@@ -168,7 +169,7 @@ stage.addEventListener('pointerup',e=>{if(!drag||drag.id!==e.pointerId)return;mo
 for(const ev of ['pointercancel','lostpointercapture'])stage.addEventListener(ev,e=>{if(drag?.id===e.pointerId)drag=null});
 stage.addEventListener('wheel',e=>{e.preventDefault();cfg.size=clamp(cfg.size-Math.sign(e.deltaY)*3,15,140);renderCamera();update()},{passive:false});
 let exporting=false;
-function syncExportButtons(){const disabled=loading||exporting||!skin||rig.failed;for(const id of ['download','copyImage'])$(id).disabled=disabled;}
+function syncExportButtons(){const disabled=loading||exporting||!skin||rig.failed;for(const id of ['download','copyImage','shareImage','shareX'])$(id).disabled=disabled;}
 // Shared composition path; optional trimming applies only to transparent-background clipboard copies.
 function makeExportCanvas(n){
   try{
@@ -200,4 +201,5 @@ $('copyImage').addEventListener('click',async()=>{
     await navigator.clipboard.write([new ClipboardItem({'image/png':png})]);status('copied');
   }catch(e){status('copyFail')}finally{exporting=false;syncExportButtons()}
 });
+mountShare({canvas:()=>makeExportCanvas(Number($('resolution').value)),lang:()=>lang,status,canExport});
 mountChoices();translate();bg();syncExportButtons();if(!rig.failed)load('./assets/demo-skin.png');

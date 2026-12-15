@@ -1,6 +1,6 @@
 # SkinToChibi
 
-v0.0.21
+v0.0.22
 
 **Your Skin. Your Chibi.**  
 自分のスキンを、ミニキャラに。
@@ -26,12 +26,21 @@ Minecraftスキンから2.4頭身の3Dミニキャラ画像や通常の4頭身�
 
 ## スキン紹介画像 β / Skin showcase
 
-- `showcase.html`：4頭身のキャラクターを左のメイン1枚と右の縦3枚に配置する固定レイアウト。各カットで6方向の視点と全60種類のポーズを独立して選択できます。初期値は左が斜め、右が上から正面・背面・右側面、全カット基本ポーズ。
-- 腕モデル、ライティング、背景色、輪郭線、影は4カット共通。ワイド・フラットが初期値。白い外周線3px、やわらかいドロップシャドウが初期値で、通常ページと同じ調整UIを利用できます。輪郭線・影のリセットは通常ページと同様にOFFへ戻します。
+- `showcase.html`：4頭身のキャラクターを左のメイン1枚と右の縦1〜3枚に配置する2・3・4カットの固定レイアウト（初期値4、2カットは左右均等）。切り替え時は非表示の視点・ポーズも保持。各カットで6方向の視点と全60種類のポーズを独立して選択できます。初期値は左が斜め、右が上から正面・背面・右側面、全カット基本ポーズ。
+- 腕モデル、ライティング、背景色、輪郭線、影は全カット共通。ワイド・フラットが初期値。白い外周線6px、やわらかいドロップシャドウが初期値で、通常ページと同じ調整UIを利用できます。輪郭線・影のリセットは通常ページと同様にOFFへ戻します。
 - 512 / 1024 / 2048 px の正方形PNG保存・コピー。各カットの描画は選択解像度に合わせて行い、透明領域を詰めてパネル内に収めます。画像にロゴや透かしは入りません。
 - ページ間で言語設定を共有します。スキンやポーズ・外観の編集状態はページ間で共有しません。紹介ページには文字入れ・自由レイアウト編集はありません。
 
-Four independently selectable camera views and poses, normal proportions only, shared arm model, flat/shaded lighting, background, outlines and shadows. The fixed four-panel layout exports square PNGs at 512/1024/2048 px without a watermark. Skin and editing state are not transferred between pages; language preference is shared.
+Two to four independently selectable camera views and poses, normal proportions only, shared arm model, flat/shaded lighting, background, outlines and shadows. The selectable two-, three- or four-panel layout exports square PNGs at 512/1024/2048 px without a watermark. Skin and editing state are not transferred between pages; language preference is shared.
+
+## 画像・ページの共有 / Image & page sharing
+
+- 画像をシェア：対応端末の共有メニューに現在のPNGと投稿文・ページURLを渡します。Xが選べるか、文章と画像が両方渡るかは端末・アプリに依存します。実際の投稿は利用者が確認します。
+- PNG保存＋Xで投稿：現在のPNGを保存し、投稿文・ページURL入りのX投稿画面を開きます。画像は手動で添付してください。
+- ページ下部にページをXで共有・URLコピー。画像・スキンは本ツールからサーバーへ送信しません。画像共有は選択した共有先へ渡す操作です。
+- 各ページの固定OGP（1200×630 PNG）、Xカード、canonical、faviconを追加。OGPは既存のサンプルスキンによる説明用イラストであり、実際の描画結果のスクリーンショットではありません。
+
+Share the current PNG with the device share menu when supported, or save the PNG and open X with a prefilled caption and page URL. Manually attach the PNG in X when necessary. No server-side upload or X API integration. Each page has a static social preview and canonical URL.
 
 ## ポーズの保存・共有 / Pose exchange
 

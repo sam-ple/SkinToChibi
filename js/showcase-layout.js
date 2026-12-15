@@ -6,11 +6,12 @@ export const DEFAULT_CUTS = Object.freeze([
   {view:'viewRight',pose:'stand'}
 ].map(Object.freeze));
 export const freshCuts = () => DEFAULT_CUTS.map(c=>({...c}));
-export function layout(n){
+export function layout(n,count=4){
+  if(![2,3,4].includes(count))throw new RangeError('Invalid cut count');
   const margin=Math.round(n*.018), gap=margin, height=n-margin*2;
-  const mainWidth=Math.round((n-margin*2-gap)*.65), rightX=margin+mainWidth+gap;
-  const rightWidth=n-margin-rightX, rowHeight=Math.floor((height-2*gap)/3);
-  return [{x:margin,y:margin,w:mainWidth,h:height},...Array.from({length:3},(_,i)=>({x:rightX,y:margin+i*(rowHeight+gap),w:rightWidth,h:i===2?height-2*(rowHeight+gap):rowHeight}))];
+  const mainWidth=Math.round((n-margin*2-gap)*(count===2?.5:.65)), rightX=margin+mainWidth+gap;
+  const rightWidth=n-margin-rightX, rows=count-1,rowHeight=Math.floor((height-(rows-1)*gap)/rows);
+  return [{x:margin,y:margin,w:mainWidth,h:height},...Array.from({length:rows},(_,i)=>({x:rightX,y:margin+i*(rowHeight+gap),w:rightWidth,h:i===rows-1?height-i*(rowHeight+gap):rowHeight}))];
 }
 // Fit the entire alpha bounds, including shadow, without stretching or cropping.
 export function fit(bounds,box,padding=.06){
