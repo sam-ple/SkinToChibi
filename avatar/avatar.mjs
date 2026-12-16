@@ -1,0 +1,28 @@
+import {SkinRig,normalizeSkin} from '../js/renderer.js';
+import {mountSkinInputs} from '../js/skin-input.js';
+import {ja,en} from '../js/translations.js';
+import {buildModel,zipFiles,avatarFiles} from './export.mjs';
+import {cpmProject} from './cpm.mjs';
+const $=id=>document.getElementById(id);
+const extra={ja:{tagline:'自分のスキンを、ゲーム内で使えるミニキャラに。',ratio:'2.4頭身固定',lookupTitle:'Minecraft ID（Java版）',or:'または',drag:'ドラッグで回転できます。',figura:'Figura用ZIPを保存 ↓',bbmodel:'Blockbenchモデルを保存 ↓',warning:'実験版：防具は見た目のみ非表示にしています。手持ちアイテム、動作、Figuraの互換性は実機未検証です。',how:'Minecraftで使う方法',step1:'対応するMinecraft Java版にFigura MODを導入します。',step2:'ZIPを展開し、SkinToChibiフォルダをFiguraのavatarsフォルダへ入れます。',step3:'FiguraのWardrobeでアバターを選択します。まず三人称で確認してください。',privacy:'PNGとモデルはブラウザ内で処理します。ID取得時のみMCHeadsにユーザー名などの通信情報が送信されます。',saved:'ファイルを生成しました。',exportFail:'出力に失敗しました。',noWebGL:'WebGLが利用できません。モデルの出力は可能です。'},en:{tagline:'Turn your skin into an in-game chibi avatar.',ratio:'Fixed 2.4 heads tall',lookupTitle:'Minecraft username (Java Edition)',or:'OR',drag:'Drag to rotate the preview.',figura:'Export for Figura ↓',bbmodel:'Export Blockbench model ↓',warning:'Experimental: armor rendering is hidden in this build. Held items, animations and Figura compatibility still require in-game testing.',how:'Use in Minecraft',step1:'Install Figura for a supported Minecraft Java Edition version.',step2:'Extract the ZIP and put the SkinToChibi folder in Figura’s avatars folder.',step3:'Select the avatar in the Figura Wardrobe. Test in third person first.',privacy:'PNG and model processing stays in your browser. Username lookup sends the username and connection information to MCHeads.',saved:'File generated.',exportFail:'Export failed.',noWebGL:'WebGL unavailable; model export is still possible.'}};
+let lang=navigator.language.startsWith('ja')?'ja':'en';try{const saved=localStorage.getItem('stc-language');if(['ja','en'].includes(saved))lang=saved;}catch{}
+Object.assign(extra.ja,{cpm:'CPMプロジェクトを保存（試験版） ↓',cpmHow:'CPMで使う方法',cpm1:'対応するCPM MODを導入し、タイトル画面のCPMエディターを開きます。',cpm2:'File → Openで.cpmprojectを開き、形状・UV・動作を確認します。',cpm3:'File → ExportでModel（.cpmmodel）またはSkin（PNG）を出力します。',cpm4:'ModelはGestures Menu → Modelsで適用します。Paperでローカルモデルを共有するにはサーバー側にもCPMが必要です。Skin出力はMinecraftのスキンとして登録します。',cpmWarn:'CPMプロジェクト出力は実験段階です。直接の.cpmmodel・CPMスキンPNG出力は未実装です。防具・アイテム・ゲーム内動作は未検証です。'});
+Object.assign(extra.en,{cpm:'Export CPM project (experimental) ↓',cpmHow:'Use with CPM',cpm1:'Install the matching CPM mod and open its editor from the title screen.',cpm2:'Use File → Open to open the .cpmproject; check geometry, UVs and poses.',cpm3:'Use File → Export to export Model (.cpmmodel) or Skin (PNG).',cpm4:'Apply Model in Gestures Menu → Models. Multiplayer local models require CPM on the server. Upload exported Skin as your Minecraft skin.',cpmWarn:'CPM project export is experimental. Direct .cpmmodel and CPM skin PNG generation are not implemented. Armor, items and in-game behavior are untested.'});
+const t=k=>extra[lang][k]??(lang==='ja'?ja:en)[k]??k;
+let statusKey='',skin=null,width=64,busy=false;
+function status(k){statusKey=k;$('status').textContent=t(k);}
+const rig=new SkinRig($('stage'));
+const cfg={bodyType:'chibi',arm:'classic',overlay:true,layer3d:true,thick:0,shade:'flat',yaw:25,camPitch:10,size:72,x:50,y:86,outerWidth:0,innerWidth:0,joints:false};
+function sync(){for(const id of ['figura','bbmodel','cpm'])$(id).disabled=busy||!skin;}
+async function update(){cfg.arm=$('arm').value;await rig.set(cfg,skin);}
+const inputs=mountSkinInputs({normalize:async src=>{const n=await normalizeSkin(src);const im=new Image();im.src=n.dataUrl;await im.decode();return {...n,width:im.width};},apply:async n=>{skin=n.dataUrl;width=n.width;$('arm').value=n.slim?'slim':'classic';await update();},setBusy:value=>{busy=value;sync();},status,t});
+function translate(){document.documentElement.lang=lang;$('language').value=lang;document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));inputs.translate();status(statusKey);}
+$('language').addEventListener('change',()=>{lang=$('language').value;translate();});
+$('arm').addEventListener('change',update);
+let drag=null;const stage=$('stage');stage.addEventListener('pointerdown',e=>{if(drag||e.button!==0)return;stage.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY};});stage.addEventListener('pointermove',e=>{if(drag?.id!==e.pointerId)return;cfg.yaw=(cfg.yaw+(e.clientX-drag.x)*.5)%360;cfg.camPitch=Math.max(-60,Math.min(60,cfg.camPitch+(e.clientY-drag.y)*.4));drag.x=e.clientX;drag.y=e.clientY;update();});for(const event of ['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(event,e=>{if(drag?.id===e.pointerId)drag=null;});
+$('resetView').addEventListener('click',()=>{cfg.yaw=25;cfg.camPitch=10;update();});
+function download(data,name,type){const url=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
+function exportModel(format){if(!skin||busy)return;try{const m=buildModel({skin,arm:$('arm').value,width});if(format==='figura')download(zipFiles(avatarFiles(m)),'SkinToChibi-Figura.zip','application/zip');else if(format==='cpm')download(cpmProject(m),'SkinToChibi.cpmproject','application/zip');else download(JSON.stringify(m),'SkinToChibi.bbmodel','application/json');status('saved');}catch(e){console.error(e);status('exportFail');}}
+$('figura').addEventListener('click',()=>exportModel('figura'));$('bbmodel').addEventListener('click',()=>exportModel('bbmodel'));
+$('cpm').addEventListener('click',()=>exportModel('cpm'));
+translate();await inputs.sample();if(rig.failed)status('noWebGL');
