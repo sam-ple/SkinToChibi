@@ -1,6 +1,6 @@
 # SkinToChibi
 
-v0.1.7
+v0.1.8
 
 **Your Skin. Your Chibi.**  
 自分のスキンを、ミニキャラに。
@@ -120,9 +120,17 @@ Minecraftの非公式ファンメイドツールです。MojangおよびMicrosof
 
 SkinToChibi is an independent fan-made tool for Minecraft, not approved by or affiliated with Mojang or Microsoft.
 
-The WebGL rendering and skin normalization code is adapted from [BlockTuber](https://github.com/rikeigakaridev-crypto/blocktuber), originally developed by shin_rikeigakari (MIT License). The original copyright notice and license are retained in `LICENSE` and `js/renderer.js`. The editor interface and pose/export functionality are developed separately for SkinToChibi. The included sample skin is an original sample for this project.
+SkinToChibiは、くろかど / Crocadoが企画・設計・開発・運営する独立したオープンソースのWebサービスです。スキン正規化とWebGL描画処理の一部は、shin_rikeigakari氏の [BlockTuber](https://github.com/rikeigakaridev-crypto/blocktuber)（MIT License）を継承し、SkinToChibi向けに改変・拡張しています。編集UI、ポーズ、画像出力、スキン紹介画像などは本プロジェクト向けに開発しています。BlockTuberの開発者に感謝いたします。
 
-Optional skin lookup provided by [MCHeads](https://mc-heads.net/).
+SkinToChibi is an independent open-source web service conceived, designed, developed and maintained by Crocado. Parts of its skin normalization and WebGL rendering code are adapted and extended from [BlockTuber](https://github.com/rikeigakaridev-crypto/blocktuber) by shin_rikeigakari (MIT License). The editor interface, poses, image export and skin showcase features are developed for this project. Many thanks to the original BlockTuber developer.
+
+- **SkinToChibi** — Crocado (企画・設計・開発・運営 / concept, design, development and maintenance)
+- **Original rendering technology** — BlockTuber / shin_rikeigakari (MIT License)
+- **Optional skin lookup** — [MCHeads](https://mc-heads.net/)
+
+ソフトウェアはMITライセンスで公開しています。`LICENSE` と `js/renderer.js` に元の著作権表示・許諾文を保持し、Crocadoが権利を有する追加・改変部分についての著作権表示を追記しています。第三者のスキンや素材の権利はこのライセンスによって許諾されません。付属のサンプルスキンは本プロジェクト用のオリジナルサンプルです。
+
+The software is released under the MIT License. The original copyright and permission notices are retained in `LICENSE` and `js/renderer.js`, with an additional notice for SkinToChibi additions and modifications to the extent of rights held by Crocado. This license does not grant rights to third-party skins or other third-party materials. The included sample skin is an original sample for this project.
 
 MIT License. See [LICENSE](LICENSE).
 
