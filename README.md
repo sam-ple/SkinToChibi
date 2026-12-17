@@ -1,6 +1,6 @@
 # SkinToChibi
 
-v0.1.9
+v0.1.10
 
 **Your Skin. Your Chibi.**  
 自分のスキンを、ミニキャラに。
@@ -12,10 +12,10 @@ Minecraftスキンから2.4頭身の3Dミニキャラ画像や通常の4頭身�
 ## UIデザイン / Interface theme
 
 - セージグリーンとアイボリーの配色、丸みのあるボタン、選択中の項目と主要操作が明確なコントラスト。
-- Zen Kaku Gothic New（400 / 500 / 700）を画面の表示文字中心にサブセット化し、WOFF2で自サイトから配信します。Google Fonts APIへの接続は行いません。収録外の文字は端末のフォントにフォールバックします。
+- 本文・説明文・操作ボタンは読みやすい端末標準のゴシック体に統一。ブランド名と編集ページの大見出しだけ Zen Kaku Gothic New（700）を使用します。UI用WOFF2サブセットを自サイトから配信し、Google Fonts APIには接続しません。収録外の文字は端末フォントにフォールバックします。
 - 描画・保存画像・操作・既存設定は変更していません。
 
-The interface uses a sage-green and ivory theme and locally hosted Zen Kaku Gothic New font subsets. No external font request is made. Rendering and export behavior are unchanged.
+The interface uses a sage-green and ivory theme and uses system fonts for body copy and controls, with locally hosted Zen Kaku Gothic New Bold for the brand and main editor titles. No external font request is made. Rendering and export behavior are unchanged.
 
 ## 機能（β版）
 - 64×64 / 64×32 / 128×128 / 128×64 PNGスキンの読み込み、腕モデル（ワイド・スリム）の手動切替、初期値ワイド
@@ -144,7 +144,7 @@ MIT License. See [LICENSE](LICENSE).
 
 付属フォント **Zen Kaku Gothic New** は The Zen Kaku Gothic Project Authors によるフォントで、別途 [SIL Open Font License 1.1](assets/fonts/OFL.txt) が適用されます。公式配布元：[Google Fonts / Zen Kaku Gothic New](https://github.com/google/fonts/tree/main/ofl/zenkakugothicnew)。UI用WOFF2サブセットを同梱しています。
 
-The bundled Zen Kaku Gothic New font subsets are licensed separately under the SIL Open Font License 1.1. The original copyright and license text are included in `assets/fonts/OFL.txt`.
+The bundled Zen Kaku Gothic New font subset is licensed separately under the SIL Open Font License 1.1. The original copyright and license text are included in `assets/fonts/OFL.txt`.
 
 ## 開発資料 / Development
 
