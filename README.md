@@ -1,6 +1,6 @@
 # SkinToChibi
 
-v0.1.8
+v0.1.9
 
 **Your Skin. Your Chibi.**  
 自分のスキンを、ミニキャラに。
@@ -8,6 +8,14 @@ v0.1.8
 Minecraftスキンから2.4頭身の3Dミニキャラ画像や通常の4頭身のキャラクター画像を作る、無料・広告なし・ログイン不要・透かしなしのブラウザツールです。プロフィール画像やYouTubeのサムネイル素材などに利用できます。
 
 [使い方・操作イメージ / Demo video (YouTube)](https://www.youtube.com/watch?v=9oCMzmi1sfw)
+
+## UIデザイン / Interface theme
+
+- セージグリーンとアイボリーの配色、丸みのあるボタン、選択中の項目と主要操作が明確なコントラスト。
+- Zen Kaku Gothic New（400 / 500 / 700）を画面の表示文字中心にサブセット化し、WOFF2で自サイトから配信します。Google Fonts APIへの接続は行いません。収録外の文字は端末のフォントにフォールバックします。
+- 描画・保存画像・操作・既存設定は変更していません。
+
+The interface uses a sage-green and ivory theme and locally hosted Zen Kaku Gothic New font subsets. No external font request is made. Rendering and export behavior are unchanged.
 
 ## 機能（β版）
 - 64×64 / 64×32 / 128×128 / 128×64 PNGスキンの読み込み、腕モデル（ワイド・スリム）の手動切替、初期値ワイド
@@ -133,6 +141,10 @@ SkinToChibi is an independent open-source web service conceived, designed, devel
 The software is released under the MIT License. The original copyright and permission notices are retained in `LICENSE` and `js/renderer.js`, with an additional notice for SkinToChibi additions and modifications to the extent of rights held by Crocado. This license does not grant rights to third-party skins or other third-party materials. The included sample skin is an original sample for this project.
 
 MIT License. See [LICENSE](LICENSE).
+
+付属フォント **Zen Kaku Gothic New** は The Zen Kaku Gothic Project Authors によるフォントで、別途 [SIL Open Font License 1.1](assets/fonts/OFL.txt) が適用されます。公式配布元：[Google Fonts / Zen Kaku Gothic New](https://github.com/google/fonts/tree/main/ofl/zenkakugothicnew)。UI用WOFF2サブセットを同梱しています。
+
+The bundled Zen Kaku Gothic New font subsets are licensed separately under the SIL Open Font License 1.1. The original copyright and license text are included in `assets/fonts/OFL.txt`.
 
 ## 開発資料 / Development
 
